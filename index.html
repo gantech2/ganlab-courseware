@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>甘的实验室 · 初中物理互动HTML课件库</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+/* ============ 基础变量与重置 ============ */
+:root{
+  --bg:#070b12;
+  --panel:rgba(17,27,38,.72);
+  --panel-solid:#0e1722;
+  --line:rgba(140,200,255,.12);
+  --line-strong:rgba(124,255,79,.45);
+  --green:#7cff4f;
+  --green-soft:#4dff88;
+  --cyan:#4fd8ff;
+  --purple:#b98bff;
+  --orange:#ffb347;
+  --pink:#ff6ec7;
+  --text:#e8f1f5;
+  --text-dim:#8ba0b2;
+  --radius:18px;
+  --shadow:0 18px 50px rgba(0,0,0,.45);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+  line-height:1.6;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input{font-family:inherit;outline:none;border:none}
+ul{list-style:none}
+::selection{background:rgba(124,255,79,.3)}
+
+/* ============ 背景：网格 + 光晕 ============ */
+.bg-grid{
+  position:fixed;inset:0;z-index:-2;
+  background-image:
+    linear-gradient(rgba(120,200,255,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(120,200,255,.045) 1px,transparent 1px);
+  background-size:46px 46px;
+  mask-image:radial-gradient(ellipse 90% 80% at 50% 30%,#000 55%,transparent 100%);
+}
+.bg-glow{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.bg-glow::before,.bg-glow::after{
+  content:"";position:absolute;border-radius:50%;filter:blur(110px);opacity:.5;
+}
+.bg-glow::before{
+  width:560px;height:560px;left:-140px;top:-160px;
+  background:radial-gradient(circle,rgba(77,255,136,.28),transparent 70%);
+}
+.bg-glow::after{
+  width:620px;height:620px;right:-180px;top:6%;
+  background:radial-gradient(circle,rgba(79,216,255,.18),transparent 70%);
+}
+.orb{
+  position:fixed;right:-90px;top:60px;width:280px;height:280px;border-radius:50%;
+  border:1.5px solid rgba(124,255,79,.35);z-index:-1;
+  box-shadow:0 0 60px rgba(124,255,79,.18) inset,0 0 40px rgba(124,255,79,.15);
+}
+.orb::before{
+  content:"";position:absolute;inset:34px;border-radius:50%;
+  border:1px dashed rgba(124,255,79,.3);
+}
+
+/* ============ 星空背景 ============ */
+.bg-stars{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.star-field{position:absolute;top:-12%;left:-12%;width:124%;height:124%}
+.star{position:absolute;border-radius:50%;display:block}
+.star.s1{width:1px;height:1px;opacity:.55}
+.star.s2{width:2px;height:2px;opacity:.8;box-shadow:0 0 5px rgba(255,255,255,.55)}
+.star.s3{width:2.6px;height:2.6px;opacity:.95;box-shadow:0 0 9px 1px rgba(190,232,255,.85)}
+.star.twinkle{animation:twinkle var(--d,4s) ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.2}45%{opacity:1}}
+.field-1{animation:drift1 150s ease-in-out infinite alternate}
+.field-2{animation:drift2 105s ease-in-out infinite alternate}
+.field-3{animation:drift3 72s ease-in-out infinite alternate}
+@keyframes drift1{from{transform:translate3d(-1.6%,-1%,0)}to{transform:translate3d(1.6%,1.4%,0)}}
+@keyframes drift2{from{transform:translate3d(1.2%,1.4%,0)}to{transform:translate3d(-1.4%,-1.2%,0)}}
+@keyframes drift3{from{transform:translate3d(-2.2%,1%,0)}to{transform:translate3d(2%,-1.6%,0)}}
+/* 十字光芒亮星 */
+.sparkle{position:absolute;width:2px;height:2px}
+.sparkle::before,.sparkle::after{
+  content:"";position:absolute;background:linear-gradient(90deg,transparent,rgba(210,240,255,.9),transparent);
+}
+.sparkle::before{width:18px;height:1px;left:-8px;top:.5px}
+.sparkle::after{width:1px;height:18px;left:.5px;top:-8px;background:linear-gradient(180deg,transparent,rgba(210,240,255,.9),transparent)}
+.sparkle{animation:sparklePulse 5s ease-in-out infinite}
+@keyframes sparklePulse{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+/* 流星 */
+.meteor{
+  position:absolute;width:150px;height:1.6px;border-radius:99px;opacity:0;
+  background:linear-gradient(90deg,rgba(255,255,255,.95),transparent);
+  filter:drop-shadow(0 0 7px rgba(180,230,255,.9));
+  animation:meteor 16s linear infinite;
+}
+@keyframes meteor{
+  0%{opacity:0;transform:translate3d(0,0,0) rotate(-32deg)}
+  1.5%{opacity:1}
+  6%{opacity:0;transform:translate3d(-460px,285px,0) rotate(-32deg)}
+  100%{opacity:0;transform:translate3d(-460px,285px,0) rotate(-32deg)}
+}
+
+/* ============ 顶部导航 ============ */
+header{
+  flex:0 0 auto;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 40px;
+  background:linear-gradient(180deg,rgba(7,11,18,.92),rgba(7,11,18,.7));
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:12px;cursor:pointer}
+.brand-logo{
+  width:38px;height:38px;border-radius:11px;
+  display:grid;place-items:center;font-size:20px;
+  background:linear-gradient(135deg,rgba(124,255,79,.25),rgba(79,216,255,.15));
+  border:1px solid var(--line-strong);
+  box-shadow:0 0 18px rgba(124,255,79,.25);
+}
+.brand-name{font-weight:900;font-size:17px;letter-spacing:1px}
+.brand-name span{color:var(--green)}
+.brand-img{height:40px;width:auto;display:block}
+.top-nav{display:flex;gap:10px}
+.top-nav button{
+  padding:8px 20px;border-radius:999px;font-size:14px;color:var(--text-dim);
+  border:1px solid transparent;transition:.25s;
+}
+.top-nav button:hover{color:var(--text);border-color:var(--line)}
+.top-nav button.active{
+  color:#06110a;font-weight:700;
+  background:linear-gradient(135deg,var(--green),var(--green-soft));
+  box-shadow:0 6px 22px rgba(124,255,79,.35);
+}
+
+/* ============ 主布局 ============ */
+.layout{
+  display:grid;grid-template-columns:236px 1fr;gap:26px;
+  max-width:1480px;margin:0 auto;padding:30px 40px 60px;
+}
+/* 右侧主区吸附跟随：左侧往下滚动选择时，右侧内容始终停留在可视区域内 */
+#app{position:sticky;top:24px;align-self:start}
+
+/* ============ 左侧年级栏 ============ */
+aside{
+  position:sticky;top:0;align-self:start;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:16px;
+  backdrop-filter:blur(12px);
+  box-shadow:var(--shadow);
+}
+.aside-title{
+  font-size:12px;color:var(--text-dim);letter-spacing:2px;
+  padding:6px 10px 12px;
+}
+.grade-item{
+  display:flex;align-items:center;gap:12px;
+  width:100%;padding:13px 14px;margin-bottom:8px;
+  border-radius:13px;border:1px solid transparent;
+  background:rgba(255,255,255,.025);
+  transition:.22s;text-align:left;
+}
+.grade-item .g-icon{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;
+  background:rgba(79,216,255,.1);border:1px solid var(--line);
+}
+.grade-item .g-meta{display:flex;flex-direction:column}
+.grade-item .g-name{font-size:15px;font-weight:700}
+.grade-item .g-count{font-size:11px;color:var(--text-dim)}
+.grade-item .g-arrow{margin-left:auto;color:var(--text-dim);font-size:14px;transition:.2s}
+.grade-item:hover{border-color:var(--line);transform:translateX(3px)}
+.grade-item.active{
+  background:linear-gradient(135deg,rgba(124,255,79,.2),rgba(77,255,136,.08));
+  border-color:var(--line-strong);
+  box-shadow:0 0 22px rgba(124,255,79,.18);
+}
+.grade-item.active .g-icon{
+  background:rgba(124,255,79,.18);border-color:var(--line-strong);
+}
+.grade-item.active .g-name{color:var(--green)}
+.grade-item.active .g-arrow{color:var(--green);transform:translateX(3px)}
+.aside-stat{
+  margin-top:10px;padding:14px 10px 6px;border-top:1px solid var(--line);
+  display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-dim);
+}
+.aside-stat b{color:var(--green);font-size:16px;font-weight:900}
+
+/* ============ 首页 Hero ============ */
+.hero{text-align:center;padding:18px 20px 14px}
+.hero-img{display:block;width:min(920px,92%);height:auto;margin:0 auto}
+.hero-kicker{
+  display:inline-flex;align-items:center;gap:12px;
+  font-size:clamp(19px,2.2vw,33px);font-weight:900;letter-spacing:3px;color:#f3f8fb;
+  text-shadow:0 0 26px rgba(79,216,255,.35);
+}
+.hero-kicker::before,.hero-kicker::after{
+  content:"";width:clamp(26px,2.6vw,46px);height:1.5px;
+  background:linear-gradient(90deg,transparent,var(--cyan));
+}
+.hero-kicker::after{background:linear-gradient(90deg,var(--cyan),transparent)}
+.hero-title{
+  margin:8px 0 6px;
+  font-size:clamp(38px,5vw,76px);font-weight:900;letter-spacing:5px;
+  background:linear-gradient(180deg,#d8ff8a 8%,var(--green) 55%,#3fce3a 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 26px rgba(124,255,79,.45));
+}
+.hero-slogan{
+  display:inline-flex;align-items:center;gap:10px;
+  color:#cfdce6;font-size:clamp(12px,1vw,16px);letter-spacing:6px;font-weight:300;
+}
+.hero-slogan::before,.hero-slogan::after{
+  content:"⌁";color:var(--green);font-size:16px;
+}
+
+/* ============ 区块标题 ============ */
+.section-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin:26px 2px 18px;
+}
+.section-head h2{
+  font-size:21px;font-weight:900;display:flex;align-items:center;gap:11px;
+}
+.section-head h2::before{
+  content:"";width:5px;height:21px;border-radius:3px;
+  background:linear-gradient(180deg,var(--green),var(--cyan));
+  box-shadow:0 0 12px rgba(124,255,79,.6);
+}
+.section-head .more{
+  font-size:13px;color:var(--text-dim);display:flex;align-items:center;gap:6px;
+  padding:7px 14px;border-radius:999px;border:1px solid var(--line);transition:.2s;
+}
+.section-head .more:hover{color:var(--green);border-color:var(--line-strong)}
+
+/* ============ 章节卡片与章节页样式 ============ */
+.chapter-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.chapter-card{
+  display:flex;flex-direction:column;gap:10px;align-items:flex-start;
+  padding:24px 26px;border-radius:var(--radius);text-align:left;
+  background:var(--panel);border:1px solid var(--line);
+  backdrop-filter:blur(10px);transition:.25s;
+}
+.chapter-card:hover{
+  transform:translateY(-6px);border-color:var(--line-strong);
+  box-shadow:0 20px 44px rgba(0,0,0,.5),0 0 26px rgba(124,255,79,.14);
+}
+.chapter-no{
+  font-size:15px;font-weight:900;letter-spacing:3px;color:var(--green);
+  text-shadow:0 0 14px rgba(124,255,79,.55);
+  padding:5px 14px;border-radius:999px;
+  background:rgba(124,255,79,.08);border:1px solid var(--line-strong);
+}
+.chapter-name{font-size:23px;font-weight:900;color:#fff;letter-spacing:1px}
+.chapter-sec{font-size:12.5px;color:var(--text-dim);display:flex;align-items:center;gap:8px}
+.chapter-sec::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+@media (max-width:980px){.chapter-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.chapter-grid{grid-template-columns:1fr}.chapter-name{font-size:19px}}
+
+/* ============ 课本3D实验板块 ============ */
+.extra-block{margin-top:6px}
+.extra-block .lab-entry + .lab-entry{margin-top:10px}
+.lab-entry{
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:13px 14px;border-radius:13px;text-align:left;
+  background:rgba(255,255,255,.025);border:1px solid transparent;
+  transition:.22s;
+}
+.lab-entry .lab-icon{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;
+  background:rgba(255,179,71,.12);border:1px solid var(--line);
+}
+.lab-entry .lab-meta{display:flex;flex-direction:column}
+.lab-entry .lab-name{font-size:15px;font-weight:700}
+.lab-entry .lab-desc{font-size:11px;color:var(--text-dim)}
+.lab-entry .lab-arrow{margin-left:auto;color:var(--text-dim);font-size:14px;transition:.2s}
+.lab-entry:hover{border-color:var(--line);transform:translateX(3px)}
+.lab-entry.active{
+  background:linear-gradient(135deg,rgba(255,179,71,.2),rgba(255,179,71,.07));
+  border-color:rgba(255,179,71,.5);
+  box-shadow:0 0 22px rgba(255,179,71,.16);
+}
+.lab-entry.active .lab-icon{background:rgba(255,179,71,.2);border-color:rgba(255,179,71,.5)}
+.lab-entry.active .lab-name{color:#ffb347}
+.lab-entry.active .lab-arrow{color:#ffb347;transform:translateX(3px)}
+
+/* ============ 侧栏章节手风琴（嵌在选中年级下方） ============ */
+.chapter-sub{
+  margin:-2px 0 10px 6px;padding:2px 0 2px 10px;
+  border-left:1px solid var(--line-strong);
+  display:flex;flex-direction:column;gap:5px;
+}
+.ch-item{
+  display:flex;align-items:center;gap:8px;width:100%;
+  padding:8px 10px;border-radius:9px;text-align:left;
+  background:rgba(255,255,255,.025);border:1px solid transparent;
+  transition:.2s;
+}
+.ch-item .ch-no{font-size:10.5px;font-weight:900;color:var(--green);letter-spacing:1px;white-space:nowrap;opacity:.85}
+.ch-item .ch-name{font-size:13px;font-weight:600;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-item:hover{border-color:var(--line);transform:translateX(2px)}
+.ch-item.active{
+  background:rgba(124,255,79,.13);border-color:var(--line-strong);
+}
+.ch-item.active .ch-name{color:#fff;font-weight:800}
+.ch-item.active .ch-no{opacity:1;text-shadow:0 0 10px rgba(124,255,79,.5)}
+
+/* ============ 主区小节大格子 ============ */
+.sec-head{
+  display:flex;align-items:baseline;gap:12px;margin:2px 2px 16px;
+}
+.sec-head .sh-no{
+  font-size:14px;font-weight:900;color:var(--green);letter-spacing:3px;
+  padding:4px 13px;border-radius:999px;
+  background:rgba(124,255,79,.08);border:1px solid var(--line-strong);
+  text-shadow:0 0 12px rgba(124,255,79,.5);
+}
+.sec-head .sh-name{font-size:22px;font-weight:900;color:#fff;letter-spacing:1px}
+.sec-head .sh-count{font-size:12.5px;color:var(--text-dim);display:flex;align-items:center;gap:8px}
+.sec-head .sh-count::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.section-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.section-card{
+  display:flex;flex-direction:column;width:100%;
+  padding:0;overflow:hidden;
+  background:var(--panel);border:1px solid var(--line);
+  backdrop-filter:blur(10px);transition:.22s;
+}
+.section-card:hover{border-color:var(--line-strong);transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.sec-img{
+  display:block;width:100%;height:118px;
+  background-size:cover;background-position:center;
+  border-bottom:1px solid var(--line);
+}
+.sec-text{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:14px 16px;
+}
+.sec-line{display:flex;align-items:center;gap:10px;min-width:0}
+.sec-text .section-title{font-size:17px;font-weight:800;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sec-text .section-no{white-space:nowrap}
+.section-no{color:var(--green);font-weight:900;font-size:15px;letter-spacing:1px}
+@media (max-width:1180px){.section-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:720px){.section-grid{grid-template-columns:1fr}}
+@media (max-width:980px){.chapter-sub{grid-column:1/-1;margin:0 0 8px}}
+
+/* ============ 课件卡片网格 ============ */
+.card-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:18px;
+}
+.course-card{
+  text-align:left;border-radius:var(--radius);overflow:hidden;
+  background:var(--panel);border:1px solid var(--line);
+  backdrop-filter:blur(10px);
+  transition:.25s;display:flex;flex-direction:column;
+}
+.course-card:hover{
+  transform:translateY(-6px);
+  border-color:var(--line-strong);
+  box-shadow:0 20px 44px rgba(0,0,0,.5),0 0 26px rgba(124,255,79,.14);
+}
+.cover{
+  position:relative;height:132px;display:grid;place-items:center;
+  overflow:hidden;
+}
+.cover::before{
+  content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);
+  background-size:26px 26px;
+}
+.cover::after{
+  content:"";position:absolute;inset:-40%;
+  background:radial-gradient(circle at 30% 20%,var(--c1),transparent 55%);
+  opacity:.55;
+}
+.cover .cover-icon{
+  position:relative;z-index:1;font-size:46px;
+  filter:drop-shadow(0 0 16px var(--c1));
+  animation:floaty 3.6s ease-in-out infinite;
+}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.cover .grade-badge{
+  position:absolute;z-index:2;left:10px;top:10px;
+  font-size:11px;padding:3px 9px;border-radius:999px;
+  background:rgba(7,11,18,.65);border:1px solid var(--line);color:var(--text-dim);
+}
+.card-body{padding:14px 15px 16px;display:flex;flex-direction:column;gap:9px;flex:1}
+.card-title{font-size:15px;font-weight:700;line-height:1.4}
+.card-meta{display:flex;align-items:center;gap:8px;margin-top:auto}
+.tag{
+  font-size:11px;padding:3px 10px;border-radius:999px;
+  border:1px solid;color:var(--tc);background:var(--tb);
+}
+.card-info{margin-left:auto;font-size:11px;color:var(--text-dim);display:flex;gap:8px}
+
+/* 类型配色 */
+.t-互动动画{--tc:#7dff9b;--tb:rgba(77,255,136,.1);border-color:rgba(77,255,136,.4)!important}
+.t-模拟实验{--tc:#c9a6ff;--tb:rgba(185,139,255,.1);border-color:rgba(185,139,255,.4)!important}
+.t-交互课件{--tc:#8fe4ff;--tb:rgba(79,216,255,.1);border-color:rgba(79,216,255,.4)!important}
+.t-3D模型{--tc:#ffce8f;--tb:rgba(255,179,71,.1);border-color:rgba(255,179,71,.4)!important}
+
+/* ============ 列表页工具条 ============ */
+.page-head{margin:8px 2px 20px}
+.breadcrumb{font-size:12.5px;color:var(--text-dim);margin-bottom:10px;display:flex;gap:7px}
+.breadcrumb button{color:var(--text-dim);font-size:12.5px}
+.breadcrumb button:hover{color:var(--green)}
+.page-head h1{font-size:27px;font-weight:900;display:flex;align-items:center;gap:12px}
+.page-head h1 .dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+.toolbar{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  background:var(--panel);border:1px solid var(--line);border-radius:15px;
+  padding:13px 16px;margin-bottom:22px;backdrop-filter:blur(10px);
+}
+.search-box{
+  display:flex;align-items:center;gap:9px;flex:1;min-width:220px;
+  background:rgba(255,255,255,.04);border:1px solid var(--line);
+  border-radius:11px;padding:9px 14px;
+}
+.search-box input{
+  flex:1;background:transparent;color:var(--text);font-size:13.5px;
+}
+.search-box input::placeholder{color:var(--text-dim)}
+.filter-tabs{display:flex;gap:7px;flex-wrap:wrap}
+.filter-tabs button{
+  font-size:12.5px;padding:7px 15px;border-radius:999px;
+  color:var(--text-dim);border:1px solid var(--line);transition:.2s;
+}
+.filter-tabs button:hover{color:var(--text)}
+.filter-tabs button.active{
+  color:var(--green);border-color:var(--line-strong);
+  background:rgba(124,255,79,.1);box-shadow:0 0 14px rgba(124,255,79,.15);
+}
+.result-count{font-size:12px;color:var(--text-dim);white-space:nowrap}
+.result-count b{color:var(--green)}
+.empty{
+  grid-column:1/-1;text-align:center;padding:70px 0;color:var(--text-dim);
+  display:flex;flex-direction:column;gap:12px;align-items:center;
+}
+.empty .big{font-size:48px}
+
+/* ============ 课件详情页 ============ */
+/* ===== 独立互动课件 iframe 试玩 ===== */
+.live-course{margin-top:10px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(10,16,28,.6);
+  width:min(100%,calc((100vh - 214px) * 16 / 9));margin-left:auto;margin-right:auto}
+.live-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.live-badge{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(124,255,79,.12);border:1px solid var(--line-strong);color:var(--green)}
+.live-title{font-size:15px;font-weight:800;color:var(--text)}
+.live-tools{margin-left:auto;display:flex;gap:8px}
+.live-btn{padding:5px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);font-size:12px;cursor:pointer}
+.live-btn:hover{border-color:var(--green);color:var(--green)}
+.live-frame{display:block;width:100%;aspect-ratio:16 / 9;height:auto;min-height:0;border:0;background:#070b12}
+@media (max-width:720px){ .live-course{width:100%} .live-title{width:100%} }
+/* 课件模式：隐藏顶部品牌大标题，右侧一屏直接显示完整课件画面 */
+body.course-mode .hero{display:none}
+body.course-mode .layout{padding-top:14px}
+body.course-mode #app{position:static;top:auto}
+body.course-mode .live-course{margin-top:6px;width:min(100%,calc((100vh - 168px) * 16 / 9))}
+@media (max-width:720px){
+  body.course-mode .live-course{width:100%}
+}
+
+.detail-wrap{display:grid;grid-template-columns:1.35fr 1fr;gap:22px;margin-top:10px}
+.detail-hero{
+  position:relative;border-radius:var(--radius);overflow:hidden;
+  min-height:300px;display:flex;flex-direction:column;justify-content:flex-end;
+  border:1px solid var(--line);background:var(--panel-solid);
+}
+.detail-hero::before{
+  content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:30px 30px;
+}
+.detail-hero .big-icon{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);
+  font-size:120px;filter:drop-shadow(0 0 40px var(--c1));
+}
+.detail-hero .hero-mask{
+  position:relative;z-index:2;padding:26px 28px;
+  background:linear-gradient(transparent,rgba(7,11,18,.92));
+}
+.detail-hero h1{font-size:29px;font-weight:900;margin-bottom:10px}
+.detail-tags{display:flex;gap:8px;flex-wrap:wrap}
+.detail-panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:24px;backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:18px;
+}
+.info-row{display:flex;align-items:center;gap:12px;font-size:13.5px}
+.info-row .ico{
+  width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:17px;
+  background:rgba(79,216,255,.1);border:1px solid var(--line);
+}
+.info-row .k{color:var(--text-dim);font-size:12px}
+.info-row .v{font-weight:700}
+.cta{
+  margin-top:auto;width:100%;padding:15px;border-radius:13px;
+  font-size:16px;font-weight:900;color:#06110a;letter-spacing:2px;
+  background:linear-gradient(135deg,var(--green),var(--green-soft));
+  box-shadow:0 10px 30px rgba(124,255,79,.35);transition:.2s;
+}
+.cta:hover{transform:translateY(-2px);box-shadow:0 14px 38px rgba(124,255,79,.5)}
+.ghost-btn{
+  width:100%;padding:12px;border-radius:13px;font-size:14px;
+  border:1px solid var(--line);color:var(--text-dim);transition:.2s;
+}
+.ghost-btn:hover{color:var(--green);border-color:var(--line-strong)}
+.points-block{
+  margin-top:26px;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:24px 26px;backdrop-filter:blur(10px);
+}
+.points-block h3{font-size:17px;font-weight:900;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.points-block h3::before{
+  content:"";width:5px;height:18px;border-radius:3px;background:var(--green);
+  box-shadow:0 0 10px var(--green);
+}
+.point-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.point-list li{
+  display:flex;align-items:center;gap:10px;font-size:14px;
+  padding:12px 15px;border-radius:12px;background:rgba(255,255,255,.03);
+  border:1px solid var(--line);
+}
+.point-list li .n{
+  width:24px;height:24px;border-radius:8px;display:grid;place-items:center;
+  font-size:12px;font-weight:900;color:#06110a;background:var(--green);
+}
+.desc-block{
+  margin-top:20px;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:24px 26px;backdrop-filter:blur(10px);
+}
+.desc-block h3{font-size:17px;font-weight:900;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.desc-block h3::before{content:"";width:5px;height:18px;border-radius:3px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.desc-block p{color:#b9c9d6;font-size:14px}
+.toast{
+  position:fixed;left:50%;bottom:38px;transform:translateX(-50%) translateY(30px);
+  background:rgba(14,23,34,.95);border:1px solid var(--line-strong);
+  color:var(--green);padding:13px 26px;border-radius:13px;font-size:14px;
+  box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 24px rgba(124,255,79,.2);
+  opacity:0;pointer-events:none;transition:.3s;z-index:99;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ============ 页脚 ============ */
+footer{
+  border-top:1px solid var(--line);padding:28px 40px;text-align:center;
+  color:var(--text-dim);font-size:12.5px;
+}
+footer b{color:var(--green)}
+
+/* ============ 响应式 ============ */
+@media (max-width:1280px){
+  .card-grid{grid-template-columns:repeat(3,1fr)}
+  .hero-title{font-size:60px}
+}
+@media (max-width:980px){
+  header{padding:12px 20px}
+  .layout{grid-template-columns:1fr;padding:20px}
+  aside{position:static}
+  #app{position:static}
+  .filter-tabs,.aside-title{display:none}
+  .grade-list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .grade-item{margin:0;flex-direction:column;text-align:center;gap:6px;padding:11px 6px}
+  .grade-item .g-arrow,.g-meta .g-count{display:none}
+  .aside-stat{justify-content:center}
+  .card-grid{grid-template-columns:repeat(2,1fr)}
+  .detail-wrap{grid-template-columns:1fr}
+  .point-list{grid-template-columns:1fr}
+  .hero{padding:14px 16px 10px}
+  .hero-title{letter-spacing:3px}
+  .hero-kicker{letter-spacing:2px}
+}
+@media (max-width:560px){
+  .card-grid{grid-template-columns:1fr}
+  .grade-list{grid-template-columns:repeat(2,1fr)}
+  .hero-slogan{letter-spacing:4px}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+<div class="orb"></div>
+<div class="bg-stars">
+  <div class="star-field field-1"></div>
+  <div class="star-field field-2"></div>
+  <div class="star-field field-3"></div>
+  <span class="sparkle" style="top:16%;left:14%;animation-delay:0s"></span>
+  <span class="sparkle" style="top:34%;left:82%;animation-delay:1.8s"></span>
+  <span class="sparkle" style="top:64%;left:8%;animation-delay:3.2s"></span>
+  <span class="sparkle" style="top:72%;left:90%;animation-delay:4.4s"></span>
+  <span class="meteor" style="top:10%;left:86%;animation-delay:2s"></span>
+  <span class="meteor" style="top:26%;left:96%;animation-delay:9s"></span>
+  <span class="meteor" style="top:5%;left:72%;animation-delay:14s"></span>
+</div>
+
+<!-- ===== 全局固定品牌区：切换任何页面均保持不变 ===== -->
+<section class="hero">
+  <div class="hero-kicker">初中物理互动HTML课件库</div>
+  <h1 class="hero-title">甘的实验室</h1>
+  <div class="hero-slogan">科学如此好玩</div>
+</section>
+
+<div class="layout">
+  <!-- ===== 左侧年级栏 ===== -->
+  <aside>
+    <div class="aside-title">年级选择 / GRADES</div>
+    <div class="grade-list" id="gradeList"></div>
+    <div class="extra-block">
+      <button class="lab-entry" id="labEntry" onclick="showToast('课本3D实验制作中，敬请期待')">
+        <span class="lab-icon">🧊</span>
+        <span class="lab-meta">
+          <span class="lab-name">课本3D实验</span>
+          <span class="lab-desc">沉浸式立体实验</span>
+        </span>
+        <span class="lab-arrow">›</span>
+      </button>
+      <button class="lab-entry" id="storeEntry" onclick="showToast('创新教具商店即将上线，敬请期待')">
+        <span class="lab-icon">🧰</span>
+        <span class="lab-meta">
+          <span class="lab-name">创新教具商店</span>
+          <span class="lab-desc">专利教具 · 即将上线</span>
+        </span>
+        <span class="lab-arrow">›</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===== 主视图容器 ===== -->
+  <main id="app"></main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 课件数据（示例数据） ============ */
+const TYPES = ["互动动画","模拟实验","交互课件","3D模型"];
+const ICON_COLORS = {
+  "互动动画":["#4dff88","rgba(77,255,136,.35)"],
+  "模拟实验":["#b98bff","rgba(185,139,255,.35)"],
+  "交互课件":["#4fd8ff","rgba(79,216,255,.35)"],
+  "3D模型":["#ffb347","rgba(255,179,71,.35)"]
+};
+
+const grades = [
+  {id:"g8a", name:"初二上", icon:"📗", courses:[
+    {id:"g8a1", title:"机械运动的世界", type:"互动动画", icon:"🏎️", duration:"7分钟", users:"1.4万",
+     desc:"通过生活中的运动场景，理解参照物、速度与匀速直线运动，交互式调节小车速度观察路程变化。",
+     points:["长度与时间的测量","参照物与运动","速度的计算","匀速直线运动"]},
+    {id:"g8a2", title:"声音的产生与传播", type:"互动动画", icon:"🔊", duration:"8分钟", users:"9800",
+     desc:"拨动琴弦、敲击音叉，观察振动如何产生声音，并探究声音在不同介质中的传播速度。",
+     points:["声音的产生","声音的传播","声速与回声","音调响度音色"]},
+    {id:"g8a3", title:"物态变化探秘", type:"交互课件", icon:"🧊", duration:"10分钟", users:"1.1万",
+     desc:"拖动温度滑块，观察冰、水、水蒸气之间的熔化、凝固、汽化与液化全过程。",
+     points:["温度与温度计","熔化与凝固","汽化与液化","升华与凝华"]},
+    {id:"g8a4", title:"光的直线传播", type:"模拟实验", icon:"💡", duration:"6分钟", users:"8600",
+     desc:"在暗箱中模拟小孔成像与影子形成，验证光在同种均匀介质中沿直线传播。",
+     points:["光源与光线","光的直线传播","小孔成像","光速"]},
+    {id:"g8a5", title:"光的折射探秘", type:"互动动画", icon:"🔷", duration:"9分钟", users:"1.2万",
+     desc:"调节入射角，观察光从空气射入水中的偏折规律，互动三棱镜还能分解出七色光谱。",
+     points:["折射现象","折射规律","光路可逆","光的色散"]},
+    {id:"g8a6", title:"凸透镜成像规律", type:"3D模型", icon:"🔍", duration:"11分钟", users:"1.5万",
+     desc:"3D拖动蜡烛与光屏，自主探究凸透镜在不同物距下的成像特点，理解照相机与投影仪原理。",
+     points:["透镜认识","成像规律","实像与虚像","眼睛与眼镜"]},
+    {id:"g8a7", title:"质量与密度", type:"模拟实验", icon:"⚖️", duration:"8分钟", users:"7600",
+     desc:"使用虚拟天平测量质量，比较相同体积不同物质的质量差异，建立密度概念。",
+     points:["质量的测量","密度概念","密度计算","密度与温度"]},
+    {id:"g8a8", title:"密度测量实验", type:"3D模型", icon:"⚗️", duration:"9分钟", users:"6900",
+     desc:"3D仿真量筒与天平，完成不规则石块和盐水的密度测量，模拟完整实验流程。",
+     points:["量筒的使用","测固体密度","测液体密度","误差分析"]}
+  ]},
+  {id:"g8b", name:"初二下", icon:"📘", courses:[
+    {id:"g8b1", title:"力的认识", type:"交互课件", icon:"🎯", duration:"7分钟", users:"9200",
+     desc:"从推拉提压中感受力的作用，认识力的三要素并学习用力的示意图描述力。",
+     points:["力的作用效果","力的三要素","力的示意图","弹力"]},
+    {id:"g8b2", title:"牛顿第一定律", type:"互动动画", icon:"🛒", duration:"8分钟", users:"1.0万",
+     desc:"让小车在粗糙程度不同的表面滑行，推理阻力为零时的运动状态，理解惯性现象。",
+     points:["阻力对运动的影响","牛顿第一定律","惯性","惯性的应用"]},
+    {id:"g8b3", title:"二力平衡", type:"模拟实验", icon:"⚖️", duration:"6分钟", users:"7400",
+     desc:"在虚拟实验中改变两端拉力的大小、方向与作用线，归纳二力平衡的四个条件。",
+     points:["平衡状态","二力平衡条件","平衡力辨别","受力分析"]},
+    {id:"g8b4", title:"大气压强探秘", type:"模拟实验", icon:"🧭", duration:"9分钟", users:"1.3万",
+     desc:"复现马德堡半球与托里拆利实验，感受大气压的存在并测量其大小。",
+     points:["大气压的存在","大气压的测量","大气压变化","流体压强与流速"]},
+    {id:"g8b5", title:"液体的压强", type:"模拟实验", icon:"💧", duration:"8分钟", users:"8100",
+     desc:"向虚拟容器中注水，用压强计探测不同深度和方向的压强，验证液体压强规律。",
+     points:["液体压强特点","压强公式","连通器","帕斯卡原理"]},
+    {id:"g8b6", title:"浮力的奥秘", type:"模拟实验", icon:"⚗️", duration:"10分钟", users:"1.6万",
+     desc:"把小球缓缓浸入液体，实时读取弹簧测力计示数，探究阿基米德原理与浮沉条件。",
+     points:["浮力产生","称重法测浮力","阿基米德原理","浮沉条件"]},
+    {id:"g8b7", title:"功与机械能", type:"互动动画", icon:"🎢", duration:"9分钟", users:"6800",
+     desc:"跟随过山车体验动能与势能的相互转化，理解功、功率与机械能守恒。",
+     points:["功与功率","动能","势能","机械能转化"]},
+    {id:"g8b8", title:"杠杆与滑轮", type:"3D模型", icon:"🔧", duration:"10分钟", users:"8800",
+     desc:"3D组装杠杆、定滑轮与滑轮组，调节支点位置探究杠杆平衡条件。",
+     points:["杠杆五要素","杠杆平衡","定动滑轮","滑轮组"]}
+  ]},
+  {id:"g9a", name:"初三上", icon:"📙", courses:[
+    {id:"g9a1", title:"分子热运动与内能", type:"互动动画", icon:"🔥", duration:"8分钟", users:"7200",
+     desc:"放大到微观世界观察分子扩散，改变温度看分子运动剧烈程度，理解内能概念。",
+     points:["分子热运动","扩散现象","内能","改变内能的方式"]},
+    {id:"g9a2", title:"比热容", type:"模拟实验", icon:"🌡️", duration:"9分钟", users:"6500",
+     desc:"用相同热源加热水和沙子，比较升温快慢，自主归纳比热容并进行热量计算。",
+     points:["吸热本领","比热容概念","热量计算","水的比热容应用"]},
+    {id:"g9a3", title:"热机与能量转化", type:"交互课件", icon:"🚂", duration:"7分钟", users:"5800",
+     desc:"拆解汽油机四个冲程，观察能量如何从内能转化为机械能，了解热机效率。",
+     points:["热机原理","四个冲程","热值","热机效率"]},
+    {id:"g9a4", title:"电路连接实验室", type:"交互课件", icon:"🔌", duration:"12分钟", users:"1.7万",
+     desc:"自由拖拽电池、灯泡与开关，搭建串联与并联电路，开关闭合瞬间灯泡真实点亮。",
+     points:["电路组成","电路图","串联电路","并联电路"]},
+    {id:"g9a5", title:"电压与电阻", type:"模拟实验", icon:"🔋", duration:"8分钟", users:"6100",
+     desc:"使用虚拟电压表测量电压，改变导体材料、长度与横截面积探究电阻影响因素。",
+     points:["电压测量","电阻概念","滑动变阻器","影响电阻因素"]},
+    {id:"g9a6", title:"欧姆定律", type:"互动动画", icon:"📈", duration:"10分钟", users:"1.4万",
+     desc:"调节电压与电阻，实时采集电流数据生成图像，自主发现电流与电压、电阻的关系。",
+     points:["电流与电压","电流与电阻","欧姆定律","伏安法测电阻"]},
+    {id:"g9a7", title:"电功率", type:"模拟实验", icon:"💡", duration:"9分钟", users:"8300",
+     desc:"测量小灯泡在不同电压下的电功率，观察亮度变化，理解额定功率与实际功率。",
+     points:["电能与电功","电功率","额定功率","测量小灯泡功率"]},
+    {id:"g9a8", title:"电与磁", type:"3D模型", icon:"🧲", duration:"11分钟", users:"9700",
+     desc:"3D观察磁场线分布，通电导线让小磁针偏转，探究电动机与发电机的工作原理。",
+     points:["磁现象","电流的磁效应","电磁铁","电动机与发电机"]}
+  ]},
+  {id:"g9b", name:"初三下", icon:"📓", courses:[
+    {id:"g9b1", title:"家庭电路与安全用电", type:"交互课件", icon:"🏠", duration:"7分钟", users:"6700",
+     desc:"走进虚拟家庭排查电路隐患，认识火线零线、保险丝与漏电保护器，学会安全用电。",
+     points:["家庭电路组成","火线与零线","安全用电","触电急救"]},
+    {id:"g9b2", title:"信息的传递", type:"互动动画", icon:"📡", duration:"6分钟", users:"4300",
+     desc:"从烽火狼烟到光纤通信，了解电话、电磁波与现代通信技术的发展历程。",
+     points:["电话原理","电磁波","广播电视","通信方式"]},
+    {id:"g9b3", title:"电磁波探秘", type:"模拟实验", icon:"〰️", duration:"7分钟", users:"3900",
+     desc:"调节频率与波长观察电磁波谱，认识无线电、微波、红外线与可见光的应用。",
+     points:["电磁波产生","波速频率波长","电磁波谱","电磁波应用"]},
+    {id:"g9b4", title:"能源与可持续发展", type:"交互课件", icon:"⚡", duration:"8分钟", users:"5200",
+     desc:"梳理化石能源、可再生能源与新能源，讨论能源消耗与环境保护的平衡。",
+     points:["能源分类","化石能源","可再生能源","节能与环保"]},
+    {id:"g9b5", title:"太阳能与核能", type:"3D模型", icon:"☀️", duration:"9分钟", users:"4600",
+     desc:"3D拆解核反应堆结构，模拟核裂变与核聚变，了解太阳能的利用方式。",
+     points:["核能","核裂变","核聚变","太阳能利用"]},
+    {id:"g9b6", title:"物理学与现代科技", type:"互动动画", icon:"🛰️", duration:"8分钟", users:"5500",
+     desc:"浏览航天、半导体、量子技术等前沿领域，看物理学如何推动现代科技进步。",
+     points:["航天技术","半导体","纳米技术","量子科技"]}
+  ]}
+];
+
+/* ============ 初二上章节结构（人教版八年级物理上册目录） ============ */
+const G8A_CHAPTERS = [
+  {no:"第一章", name:"机械运动", sections:["长度和时间的测量","运动的描述","运动的快慢","速度的测量"], courseMap:{2:"g8a1"}},
+  {no:"第二章", name:"声现象", sections:["声音的产生与传播","声音的特性","声的利用","噪声的危害和控制","跨学科实践：制作隔音房间模型"], courseMap:{0:"g8a2"}},
+  {no:"第三章", name:"物态变化", sections:["温度","熔化和凝固","汽化和液化","升华和凝华","跨学科实践：探索厨房中的物态变化问题"], courseMap:{0:"g8a3"}},
+  {no:"第四章", name:"光现象", sections:["光的直线传播","光的反射","平面镜成像","光的折射","光的色散"], courseMap:{0:"g8a4",3:"g8a5"}},
+  {no:"第五章", name:"透镜及其应用", sections:["透镜","生活中的透镜","凸透镜成像的规律","眼睛和眼镜","跨学科实践：制作望远镜"], courseMap:{2:"g8a6"}},
+  {no:"第六章", name:"质量与密度", sections:["质量","密度","测量液体和固体的密度","密度的应用"], courseMap:{0:"g8a7",2:"g8a8"}}
+];
+
+/* ============ 初二下章节结构（人教版八年级物理下册·2024课标新版） ============ */
+const G8B_CHAPTERS = [
+  {no:"第七章", name:"力", sections:["力","弹力","重力"], courseMap:{}},
+  {no:"第八章", name:"运动和力", sections:["牛顿第一定律","二力平衡","摩擦力","同一直线上二力的合成"], courseMap:{}},
+  {no:"第九章", name:"压强", sections:["压强","液体的压强","大气压强","跨学科实践：制作简易活塞式抽水机","流体压强与流速的关系"], courseMap:{}},
+  {no:"第十章", name:"浮力", sections:["浮力","阿基米德原理","物体的浮沉条件及应用","跨学科实践：制作微型密度计"], courseMap:{}},
+  {no:"第十一章", name:"功和机械能", sections:["功","功率","动能和势能","机械能及其转化"], courseMap:{}},
+  {no:"第十二章", name:"简单机械", sections:["杠杆","跨学科实践：制作简易杆秤","滑轮","机械效率"], courseMap:{}}
+];
+
+/* ============ 初三全一册章节结构（人教版九年级物理全一册·2024课标新版） ============ */
+const G9_CHAPTERS = [
+  {no:"第十三章", name:"内能", sections:["认识热量和比热容","比热容","分子动理论的初步知识","内能"], courseMap:{}},
+  {no:"第十四章", name:"内能的利用", sections:["能量的转化与守恒","热机","热机的效率","跨学科实践：制作简易热机模型"], courseMap:{}},
+  {no:"第十五章", name:"电流和电路", sections:["两种电荷","电流和电路","串联电路和并联电路","电流的测量","串、并联电路中电流的规律"], courseMap:{}},
+  {no:"第十六章", name:"电压 电阻", sections:["电压","串、并联电路中电压的规律","电阻","变阻器","跨学科实践：制作简易调光台灯"], courseMap:{}},
+  {no:"第十七章", name:"欧姆定律", sections:["电流与电压、电阻的关系","欧姆定律","电阻的测量","欧姆定律在串、并联电路中的应用"], courseMap:{}},
+  {no:"第十八章", name:"电功率", sections:["电能 电功","电功率","跨学科实践：为家庭节约用电提建议","焦耳定律"], courseMap:{}},
+  {no:"第十九章", name:"生活用电", sections:["安全用电","家庭电路的基本组成","跨学科实践：为家庭电路做设计"], courseMap:{}},
+  {no:"第二十章", name:"电与磁", sections:["磁现象 磁场","电生磁","电磁铁 电磁继电器","电动机","跨学科实践：制作简易直流电动机","磁生电"], courseMap:{}},
+  {no:"第二十一章", name:"电磁波及其应用", sections:["电磁波的海洋","广播、电视和移动通信","卫星通信和光纤通信"], courseMap:{}},
+  {no:"第二十二章", name:"能源与可持续发展", sections:["能源利用的现状和面临的挑战","新能源的发展","跨学科实践：为节约能源设计方案"], courseMap:{}}
+];
+
+const CHAPTERS_BY_GRADE = {"g8a":G8A_CHAPTERS, "g8b":G8B_CHAPTERS, "g9a":G9_CHAPTERS};
+
+/* 小节配图托管URL（key: 年级_章序_节序） */
+const SECTION_IMGS = {"g8a_0_0": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZcHXb0wkToKCgSxTUJmc1jaKnih", "g8a_0_1": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Gf4PbcxS1oB8Jsx9QP6cIdbnnih", "g8a_0_2": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OvMibW5RSoqHh6xG4eacc9xzn7t", "g8a_0_3": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HmvEbLgRPolX0bxQ1pXcWtVXnch", "g8a_1_0": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NEDsbcItpo24Mgx0wiKc4vnengd", "g8a_1_1": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HxGTboKnhoTsc0xUWglciH0lnbh", "g8a_1_2": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BZnabMmsgoOG5BxM76jcWEb0nSf", "g8a_1_3": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DEopb1xtQoXYpTxhrcWcfY9Rnqc", "g8a_1_4": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ERyGbnPrzo51NlxpR7kcP4xAnQh", "g8a_2_0": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EzB3bu4OSoX8aUxf9kUcd7Mbn8g", "g8a_2_1": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MZXwbOBBNomJaNxVE1Bc9Kv8nph", "g8a_2_2": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JgegbxQsgogpwPxA5cucm5WgnBe", "g8a_2_3": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BJhkbEvgMoP33MxwMXOcaLQ7nYc", "g8a_2_4": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YinubkBI9owYHPxRWzec4enfnzn", "g8a_3_0": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BZhvbwjGxoD3laxTrxbcTTlPnOd", "g8a_3_1": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OSlab0Sxuo5Fx6xFlWEcbkGDnTe", "g8a_3_2": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/E78qboOsqoM49Uxd7CecH36jnlc", "g8a_3_3": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YSJcberqWoq72xxz4r1cHN68nGe", "g8a_3_4": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VP1Iba3sTo5RptxOeJqcFLtUned", "g8a_4_0": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/F3GqbmK44o7GU6xf2nXcpFHknDd", "g8a_4_1": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/J2shbUlUQo5SScxii18cK4gZnee", "g8a_4_2": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R3bSbXQhhonylrxsD6BcpurNnIb", "g8a_4_3": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LaUeb8qbNolVDFxo3bYctn4fn7g", "g8a_4_4": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QBdzbRyYUoArEJx4uCEczXZVnqc", "g8a_5_0": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VWabbUTXgoQlm0xeuPXcN2xvn4e", "g8a_5_1": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LvIgbVqYXo0TcLxazztcF3xsn7b", "g8a_5_2": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OcnrbpxeEoueIZxtidSceMN6noe", "g8a_5_3": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Iz2fbwQG5ocQF3x1AjYcBrKbnub", "g8b_0_0": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UeFMb7wVronQ0AxrJBzcIhjjnng", "g8b_0_1": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LkoBbxSnWo8jptxcGwmci2n7nVc", "g8b_0_2": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/W6NAb9cZYoaKX1xQLmTcrvfFnBg", "g8b_1_0": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HO6BbuZkYooJHbx7024cgyMsnCf", "g8b_1_1": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NX2tbTP9Jocc63xKjz8cuMv5n5b", "g8b_1_2": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/NZ5AbKwhHo5SdCxKXBfcYGaHnbd", "g8b_1_3": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UTPCbHlU9owHvexcxxFcIRMZnhf", "g8b_2_0": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YP6xbS11WoQnjPxOF1xcinxmnaf", "g8b_2_1": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Z6ZVbZN2Fo6m8jxz6GycFMs0n8d", "g8b_2_2": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EmFNbSlCwoSaUWxTaOdctcosnod", "g8b_2_3": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QX36bbG6RooFOxx3EQbcBXUPnbh", "g8b_2_4": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SgNFbqdJQoeBKNxp7NYcrMIfn4c", "g8b_3_0": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Gi0SbtWRRoNs7HxfONzcPRqunig", "g8b_3_1": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MLZAbt7ZAoGLDQxEKd8cVuBLn4b", "g8b_3_2": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VF54bFm4EoZedmxwXspcONJOnbd", "g8b_3_3": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/MxD0bHVqTowcosxQVX0c18Jrnqd", "g8b_4_0": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KulibzQQ3otbulx1Wsock2mvnfb", "g8b_4_1": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WNpLbHQVyogzC1xCcsTctlsjnIb", "g8b_4_2": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HTgzbt6mQos7OUx5QRHcizlCn42", "g8b_4_3": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WVJsbVY5oodroDxpWEscVbcCnlh", "g8b_5_0": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/O5cXbFQz6obcXExLKracR3Zan3d", "g8b_5_1": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YlmSbUjG8o09n6xQV73ccdqlnsc", "g8b_5_2": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/FS5YbIZqhoNrHpxJPrYcZdzBnOb", "g8b_5_3": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Azsbb6WR0o1QUfxE9P8cZK8Dn7e", "g9_0_0": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VziabZ12iocNgNxUNwKcNPycnTf", "g9_0_1": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/S6NnbZTLcoUWmBxFXIVcHVGpnSc", "g9_0_2": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ix7GbpY79oXlDtxi1jMcaCmunMS", "g9_1_0": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EbzCb4Kd6ooPhBx2snmcQmfKn5c", "g9_1_1": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Z70cbeTgBovklkxwVDpcIiJpnfb", "g9_1_2": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/HLWebpcrHopuwyxU2Oic9YJNn6b", "g9_1_3": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/V55mb14ZpoXxSJxXKf3cdPeSnGc", "g9_2_0": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RLeobi8kso7eilxr7zgclhPLnZC", "g9_2_1": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AqD1bbERQo0Oktx1CNNcP4QBnDc", "g9_2_2": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/A015bB4D6ovjeAxuxlXcBbzvnkf", "g9_2_3": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TBkPbPYXBoMFNMxoH3hcDnDGn9e", "g9_2_4": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/K3x8bBDQ5oFdGixikxlcYAzXnvg", "g9_3_0": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/F3JDbWxBYoTVb4xoKptcdRk4n6c", "g9_3_1": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R3e5bZARnoqcdqxizaWcf3OynNl", "g9_3_2": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BtKybSR3voZBHrxDYurcFsoTnkh", "g9_3_3": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OHxgbMhV6oGlPjxl5fBct9nenfd", "g9_3_4": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CCMoboc29ouutexzeVRcqe2Vn1c", "g9_4_0": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Pl1kbzJveowJ2kx785ZcN5ITn7e", "g9_4_1": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/WhOybNOdkokhRfxJk5NccUy9n5b", "g9_4_2": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GlYrbs2TLofK3KxofCHclSIunQe", "g9_4_3": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LR1FbhKgPoGhtux6dghcnT4An3c", "g9_5_0": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DW27b0a9yoIUtmxkIVtcpY2fnKc", "g9_5_1": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/AOtiblDYCoyTkGxG6lycCdp6n7e", "g9_5_2": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EofQbBTKEocq89xejyEchfwnnwf", "g9_5_3": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Jc9jbi9i7oAkDqxWHd0cNMGjnPe", "g9_6_0": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EjfnbMydPoNqs9xpfYmcm9Uznig", "g9_6_1": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SRMBbpjsVoGSgkxFrfUclFg1ngd", "g9_6_2": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EPOQb1cDbouFOdxUtF0cJ1zBnTH", "g9_7_0": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SpWSbesrEoY8BGxD7yQc6NHinRc", "g9_7_1": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TVGabzoyCozEtxxLqprcL3nRnIf", "g9_7_2": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PFAPb5vZ1oOvQ1x1u1DcSWJtnuc", "g9_7_3": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/P2zwbs3ZGokU9DxjhCjcEFtNnuc", "g9_7_4": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/ZGjqb5CyMoIriAxR1CZcqLhfnsV", "g9_7_5": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/RaZdbnuEuoQzo6xxgTdcdiSvncc", "g9_8_0": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/OuhLby6ZUoy5jMxocUOcmuM9nRh", "g9_8_1": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/GpsbbLkkWonR5sxaBLucnkvTnyh", "g9_8_2": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/B9krbswrXo0goqxkpNncUh0knch", "g9_9_0": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/QhknbOfReoemDexxe8rcNlNNnmd", "g9_9_1": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TC1rbTxfpojgkdxIZkGcTIqvnJh", "g9_9_2": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/VGOFbX9wnosO4bx5Ky1chhLDnhg", "g9_0_3": "https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Fd9lblcX2oJ7PdxNzb1czRqnnhd"};
+
+const featuredIds = [];
+
+/* ============ 工具函数 ============ */
+const allCourses = [];
+grades.forEach(g => g.courses.forEach(c => {
+  c.gradeId = g.id; c.gradeName = g.name;
+  allCourses.push(c);
+}));
+function findCourse(id){ return allCourses.find(c => c.id === id); }
+function findGrade(id){ return grades.find(g => g.id === id); }
+
+/* ============ 按设计稿配置初二上功能区：8 个课件，2 行 4 列 ============ */
+(function setupG8a(){
+  const order = ["g8a5","g8b6","g9a4","g8a6","g8b4","g8a1","g8a3","g8a8"];
+  const titleMap = {g8a6:"凸透镜成像", g8a3:"物态变化"};
+  grades.forEach(g => g.courses = []);
+  /* 合并初三上、初三下为“初三全一册” */
+  findGrade("g9a").name = "初三全一册";
+  grades.splice(grades.indexOf(findGrade("g9b")), 1);
+  /* 原 g9b 课件归属并入初三全一册（章节 courseMap 引用它们） */
+  allCourses.filter(c => c.id.startsWith("g9b")).forEach(c => { c.gradeId="g9a"; c.gradeName="初三全一册"; });
+  allCourses.filter(c => c.gradeId === "g9a").forEach(c => { c.gradeName="初三全一册"; });
+  findGrade("g8a").courses = order.map(id => {
+    const c = findCourse(id);
+    c.gradeId = "g8a"; c.gradeName = "初二上";
+    if(titleMap[id]) c.title = titleMap[id];
+    return c;
+  });
+})();
+
+function escapeHtml(s){ return String(s).replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
+
+/* ============ 人教版2024 · 28 节同步课件（PPT 翻页版）自动接入 ============ */
+window.GAN_LESSON_META = {
+    g8a101:{ch:1,sec:1,s:68,t:"长度和时间的测量"},
+    g8a102:{ch:1,sec:2,s:46,t:"运动的描述"},
+    g8a103:{ch:1,sec:3,s:58,t:"运动的快慢"},
+    g8a104:{ch:1,sec:4,s:50,t:"速度的测量"},
+    g8a201:{ch:2,sec:1,s:24,t:"声音的产生与传播"},
+    g8a202:{ch:2,sec:2,s:56,t:"声音的特性"},
+    g8a203:{ch:2,sec:3,s:48,t:"声的利用"},
+    g8a204:{ch:2,sec:4,s:54,t:"噪声的危害和控制"},
+    g8a205:{ch:2,sec:5,s:33,t:"跨学科实践：制作隔音房间模型"},
+    g8a301:{ch:3,sec:1,s:55,t:"温度"},
+    g8a302:{ch:3,sec:2,s:55,t:"熔化和凝固"},
+    g8a303:{ch:3,sec:3,s:69,t:"汽化和液化"},
+    g8a304:{ch:3,sec:4,s:47,t:"升华和凝华"},
+    g8a305:{ch:3,sec:5,s:28,t:"跨学科实践：探索厨房中的物态变化问题"},
+    g8a401:{ch:4,sec:1,s:63,t:"光的直线传播"},
+    g8a402:{ch:4,sec:2,s:59,t:"光的反射"},
+    g8a403:{ch:4,sec:3,s:52,t:"平面镜成像"},
+    g8a404:{ch:4,sec:4,s:47,t:"光的折射"},
+    g8a405:{ch:4,sec:5,s:49,t:"光的色散"},
+    g8a501:{ch:5,sec:1,s:48,t:"透镜"},
+    g8a502:{ch:5,sec:2,s:53,t:"生活中的透镜"},
+    g8a503:{ch:5,sec:3,s:71,t:"凸透镜成像的规律"},
+    g8a504:{ch:5,sec:4,s:45,t:"眼睛和眼镜"},
+    g8a505:{ch:5,sec:5,s:45,t:"跨学科实践：制作望远镜"},
+    g8a601:{ch:6,sec:1,s:52,t:"质量"},
+    g8a602:{ch:6,sec:2,s:55,t:"密度"},
+    g8a603:{ch:6,sec:3,s:42,t:"测量液体和固体的密度"},
+    g8a604:{ch:6,sec:4,s:45,t:"密度的应用"},
+    g8b0701:{ch:7,sec:1,s:76,t:"力"},
+    g8b0702:{ch:7,sec:2,s:56,t:"弹力"},
+    g8b0703:{ch:7,sec:3,s:74,t:"重力"},
+    g8b0799:{ch:7,sec:99,s:70,t:"力"},
+    g8b0801:{ch:8,sec:1,s:63,t:"牛顿第一定律"},
+    g8b0802:{ch:8,sec:2,s:62,t:"二力平衡"},
+    g8b0803:{ch:8,sec:3,s:58,t:"摩擦力"},
+    g8b0804:{ch:8,sec:4,s:51,t:"同一直线上二力的合成"},
+    g8b0899:{ch:8,sec:99,s:108,t:"运动和力"},
+    g8b0901:{ch:9,sec:1,s:72,t:"压强"},
+    g8b0902:{ch:9,sec:2,s:80,t:"液体的压强"},
+    g8b0903:{ch:9,sec:3,s:71,t:"大气压强"},
+    g8b0904:{ch:9,sec:4,s:33,t:"跨学科实践：制作简易活塞式抽水机"},
+    g8b0905:{ch:9,sec:5,s:54,t:"流体压强与流速的关系"},
+    g8b0999:{ch:9,sec:99,s:103,t:"压强"},
+    g8b1001:{ch:10,sec:1,s:66,t:"浮力"},
+    g8b1002:{ch:10,sec:2,s:57,t:"阿基米德原理"},
+    g8b1003:{ch:10,sec:3,s:63,t:"物体的浮沉条件及应用"},
+    g8b1004:{ch:10,sec:4,s:37,t:"跨学科实践：制作微型密度计"},
+    g8b1099:{ch:10,sec:99,s:89,t:"浮力"},
+    g8b1101:{ch:11,sec:1,s:54,t:"功"},
+    g8b1102:{ch:11,sec:2,s:50,t:"功率"},
+    g8b1103:{ch:11,sec:3,s:68,t:"动能和势能"},
+    g8b1104:{ch:11,sec:4,s:60,t:"机械能及其转化"},
+    g8b1199:{ch:11,sec:99,s:81,t:"功和机械能"},
+    g8b1201:{ch:12,sec:1,s:78,t:"杠杆"},
+    g8b1202:{ch:12,sec:2,s:41,t:"跨学科实践：制作简易杆秤"},
+    g8b1203:{ch:12,sec:3,s:71,t:"滑轮"},
+    g8b1204:{ch:12,sec:4,s:65,t:"机械效率"},
+    g8b1299:{ch:12,sec:99,s:121,t:"简单机械"},
+    g913011:{ch:13,sec:11,s:40,t:"认识热量和比热容"},
+    g913012:{ch:13,sec:12,s:41,t:"比热容"},
+    g913020:{ch:13,sec:2,s:38,t:"分子动理论的初步知识"},
+    g913030:{ch:13,sec:3,s:53,t:"内能"},
+    g914010:{ch:14,sec:1,s:34,t:"能量的转化与守恒"},
+    g914020:{ch:14,sec:2,s:52,t:"热机"},
+    g914030:{ch:14,sec:3,s:40,t:"热机的效率"},
+    g915010:{ch:15,sec:1,s:49,t:"两种电荷"},
+    g915020:{ch:15,sec:2,s:57,t:"电流和电路"},
+    g915030:{ch:15,sec:3,s:54,t:"串联电路和并联电路"},
+    g915040:{ch:15,sec:4,s:48,t:"电流的测量"},
+    g915050:{ch:15,sec:5,s:43,t:"串、并联电路中电流的规律"},
+    g916010:{ch:16,sec:1,s:47,t:"电压"},
+    g916020:{ch:16,sec:2,s:44,t:"串、并联电路中电压的规律"},
+    g916030:{ch:16,sec:3,s:53,t:"电阻"},
+    g916040:{ch:16,sec:4,s:64,t:"变阻器"},
+    g917010:{ch:17,sec:1,s:42,t:"电流与电压、电阻的关系"},
+    g917020:{ch:17,sec:2,s:37,t:"欧姆定律"},
+    g917030:{ch:17,sec:3,s:63,t:"电阻的测量"},
+    g917040:{ch:17,sec:4,s:49,t:"欧姆定律在串、并联电路中的应用"},
+    g918010:{ch:18,sec:1,s:69,t:"电能 电功"},
+    g918020:{ch:18,sec:2,s:48,t:"电功率"},
+    g918030:{ch:18,sec:3,s:46,t:"跨学科实践：为家庭节约用电提建议"},
+    g918040:{ch:18,sec:4,s:52,t:"焦耳定律"},
+    g919010:{ch:19,sec:1,s:48,t:"安全用电"},
+    g919020:{ch:19,sec:2,s:42,t:"家庭电路的基本组成"},
+    g919030:{ch:19,sec:3,s:42,t:"跨学科实践：为家庭电路做设计"},
+    g920010:{ch:20,sec:1,s:46,t:"磁现象 磁场"},
+    g920020:{ch:20,sec:2,s:45,t:"电生磁"},
+    g920030:{ch:20,sec:3,s:48,t:"电磁铁 电磁继电器"},
+    g920040:{ch:20,sec:4,s:55,t:"电动机"},
+    g920050:{ch:20,sec:5,s:26,t:"跨学科实践：制作简易直流电动机"},
+    g920060:{ch:20,sec:6,s:54,t:"磁生电"},
+    g921010:{ch:21,sec:1,s:34,t:"电磁波的海洋"},
+    g921020:{ch:21,sec:2,s:33,t:"广播、电视和移动通信"},
+    g921030:{ch:21,sec:3,s:27,t:"卫星通信和光纤通信"},
+    g922010:{ch:22,sec:1,s:27,t:"能源利用的现状和面临的挑战"},
+    g922020:{ch:22,sec:2,s:42,t:"新能源的发展"},
+    g922030:{ch:22,sec:3,s:27,t:"跨学科实践：为节约能源设计方案"}
+};
+window.GAN_LESSON_URL = {
+    g8a101:"https://4mhqr2wp865ft.doubao.link/app/app_17kuthb24ux",
+    g8a102:"https://4mhqr2wp865ft.doubao.link/app/app_17kuudcatsm",
+    g8a103:"https://4mhqr2wp865ft.doubao.link/app/app_17kuy5dq2nk",
+    g8a104:"https://4mhqr2wp865ft.doubao.link/app/app_17kv06xce1d",
+    g8a201:"https://4mhqr2wp865ft.doubao.link/app/app_17kuyr3ukdf",
+    g8a202:"https://4mhqr2wp865ft.doubao.link/app/app_17kv14mh3tt",
+    g8a203:"https://4mhqr2wp865ft.doubao.link/app/app_17kv0ytkmqv",
+    g8a204:"https://4mhqr2wp865ft.doubao.link/app/app_17kuy92h01e",
+    g8a205:"https://4mhqr2wp865ft.doubao.link/app/app_17kuzjdc7yc",
+    g8a301:"https://4mhqr2wp865ft.doubao.link/app/app_17kv1k9f01z",
+    g8a302:"https://4mhqr2wp865ft.doubao.link/app/app_17kuzq22u75",
+    g8a303:"https://4mhqr2wp865ft.doubao.link/app/app_17kuvnntgjy",
+    g8a304:"https://4mhqr2wp865ft.doubao.link/app/app_17kv1xjgah6",
+    g8a305:"https://4mhqr2wp865ft.doubao.link/app/app_17kuse1vn2s",
+    g8a401:"https://4mhqr2wp865ft.doubao.link/app/app_17kv0dzgtnq",
+    g8a402:"https://4mhqr2wp865ft.doubao.link/app/app_17kv2769023",
+    g8a403:"https://4mhqr2wp865ft.doubao.link/app/app_17kuwf8dhtx",
+    g8a404:"https://4mhqr2wp865ft.doubao.link/app/app_17kuye8ea00",
+    g8a405:"https://4mhqr2wp865ft.doubao.link/app/app_17kuz59wxgr",
+    g8a501:"https://4mhqr2wp865ft.doubao.link/app/app_17kuzhn1xmm",
+    g8a502:"https://4mhqr2wp865ft.doubao.link/app/app_17kuy5z55m3",
+    g8a503:"https://4mhqr2wp865ft.doubao.link/app/app_17kuzqcnacf",
+    g8a504:"https://4mhqr2wp865ft.doubao.link/app/app_17kv3ctrht5",
+    g8a505:"https://4mhqr2wp865ft.doubao.link/app/app_17kuz4f24a0",
+    g8a601:"https://4mhqr2wp865ft.doubao.link/app/app_17kuvu485yv",
+    g8a602:"https://4mhqr2wp865ft.doubao.link/app/app_17kv15dbude",
+    g8a603:"https://4mhqr2wp865ft.doubao.link/app/app_17kv03by3sq",
+    g8a604:"https://4mhqr2wp865ft.doubao.link/app/app_17kuzyhnvat",
+    g8b0701:"https://4mhqr2wp865ft.doubao.link/app/app_17kwp7ws707",
+    g8b0702:"https://4mhqr2wp865ft.doubao.link/app/app_17kwnur7s40",
+    g8b0703:"https://4mhqr2wp865ft.doubao.link/app/app_17kwmr6updu",
+    g8b0799:"https://4mhqr2wp865ft.doubao.link/app/app_17kwn4jmnsp",
+    g8b0801:"https://4mhqr2wp865ft.doubao.link/app/app_17kwpwxxchz",
+    g8b0802:"https://4mhqr2wp865ft.doubao.link/app/app_17kwn0v26qk",
+    g8b0803:"https://4mhqr2wp865ft.doubao.link/app/app_17kwp057psj",
+    g8b0804:"https://4mhqr2wp865ft.doubao.link/app/app_17kwn95y77c",
+    g8b0899:"https://4mhqr2wp865ft.doubao.link/app/app_17kwn5rf583",
+    g8b0901:"https://4mhqr2wp865ft.doubao.link/app/app_17kwnb9hg5m",
+    g8b0902:"https://4mhqr2wp865ft.doubao.link/app/app_17kwn250etw",
+    g8b0903:"https://4mhqr2wp865ft.doubao.link/app/app_17kwphu8773",
+    g8b0904:"https://4mhqr2wp865ft.doubao.link/app/app_17kwkwvbhug",
+    g8b0905:"https://4mhqr2wp865ft.doubao.link/app/app_17kwpg22wm0",
+    g8b0999:"https://4mhqr2wp865ft.doubao.link/app/app_17kwncg9pgg",
+    g8b1001:"https://4mhqr2wp865ft.doubao.link/app/app_17kwn3st1f8",
+    g8b1002:"https://4mhqr2wp865ft.doubao.link/app/app_17kwach0r6w",
+    g8b1003:"https://4mhqr2wp865ft.doubao.link/app/app_17kwp8xzwmf",
+    g8b1004:"https://4mhqr2wp865ft.doubao.link/app/app_17kwp037un1",
+    g8b1099:"https://4mhqr2wp865ft.doubao.link/app/app_17kwmvmne6b",
+    g8b1101:"https://4mhqr2wp865ft.doubao.link/app/app_17kwm52uh7m",
+    g8b1102:"https://4mhqr2wp865ft.doubao.link/app/app_17kwmnht0xz",
+    g8b1103:"https://4mhqr2wp865ft.doubao.link/app/app_17kwn2jhvuu",
+    g8b1104:"https://4mhqr2wp865ft.doubao.link/app/app_17kwm6v1aqa",
+    g8b1199:"https://4mhqr2wp865ft.doubao.link/app/app_17kwnz9v7bk",
+    g8b1201:"https://4mhqr2wp865ft.doubao.link/app/app_17kwn277mnm",
+    g8b1202:"https://4mhqr2wp865ft.doubao.link/app/app_17kwnkq2748",
+    g8b1203:"https://4mhqr2wp865ft.doubao.link/app/app_17kwg382sfc",
+    g8b1204:"https://4mhqr2wp865ft.doubao.link/app/app_17kwnsxftvf",
+    g8b1299:"https://4mhqr2wp865ft.doubao.link/app/app_17kwkhbymq7",
+    g913011:"https://4mhqr2wp865ft.doubao.link/app/app_17kwra8deaw",
+    g913012:"https://4mhqr2wp865ft.doubao.link/app/app_17kwm4cujyv",
+    g913020:"https://4mhqr2wp865ft.doubao.link/app/app_17kwqv6j29t",
+    g913030:"https://4mhqr2wp865ft.doubao.link/app/app_17kwraf309e",
+    g914010:"https://4mhqr2wp865ft.doubao.link/app/app_17kwqkvtdf3",
+    g914020:"https://4mhqr2wp865ft.doubao.link/app/app_17kwrd2rn61",
+    g914030:"https://4mhqr2wp865ft.doubao.link/app/app_17kwnschazq",
+    g915010:"https://4mhqr2wp865ft.doubao.link/app/app_17kwsm7ne0n",
+    g915020:"https://4mhqr2wp865ft.doubao.link/app/app_17kws2x1dwb",
+    g915030:"https://4mhqr2wp865ft.doubao.link/app/app_17kwrtjky1b",
+    g915040:"https://4mhqr2wp865ft.doubao.link/app/app_17kwrpyvv9j",
+    g915050:"https://4mhqr2wp865ft.doubao.link/app/app_17kwnfb4yga",
+    g916010:"https://4mhqr2wp865ft.doubao.link/app/app_17kwqr291ab",
+    g916020:"https://4mhqr2wp865ft.doubao.link/app/app_17kwsy57mep",
+    g916030:"https://4mhqr2wp865ft.doubao.link/app/app_17kwqve5a3n",
+    g916040:"https://4mhqr2wp865ft.doubao.link/app/app_17kws8bu7am",
+    g917010:"https://4mhqr2wp865ft.doubao.link/app/app_17kwskr8jzw",
+    g917020:"https://4mhqr2wp865ft.doubao.link/app/app_17kwmhudyh2",
+    g917030:"https://4mhqr2wp865ft.doubao.link/app/app_17kwrej4cdu",
+    g917040:"https://4mhqr2wp865ft.doubao.link/app/app_17kwqdqzm1b",
+    g918010:"https://4mhqr2wp865ft.doubao.link/app/app_17kwmupbjm6",
+    g918020:"https://4mhqr2wp865ft.doubao.link/app/app_17kwstx2tdr",
+    g918030:"https://4mhqr2wp865ft.doubao.link/app/app_17kwsd39vtz",
+    g918040:"https://4mhqr2wp865ft.doubao.link/app/app_17kwfng5zwe",
+    g919010:"https://4mhqr2wp865ft.doubao.link/app/app_17kwhpc0xgf",
+    g919020:"https://4mhqr2wp865ft.doubao.link/app/app_17kwr6kqav5",
+    g919030:"https://4mhqr2wp865ft.doubao.link/app/app_17kwqpp10wk",
+    g920010:"https://4mhqr2wp865ft.doubao.link/app/app_17kwp4qscre",
+    g920020:"https://4mhqr2wp865ft.doubao.link/app/app_17kwrm6s4m0",
+    g920030:"https://4mhqr2wp865ft.doubao.link/app/app_17kwsh036nr",
+    g920040:"https://4mhqr2wp865ft.doubao.link/app/app_17kwra8q25r",
+    g920050:"https://4mhqr2wp865ft.doubao.link/app/app_17kwr2usua0",
+    g920060:"https://4mhqr2wp865ft.doubao.link/app/app_17kwr06whh6",
+    g921010:"https://4mhqr2wp865ft.doubao.link/app/app_17kwq76ygef",
+    g921020:"https://4mhqr2wp865ft.doubao.link/app/app_17kwsv1pfbu",
+    g921030:"https://4mhqr2wp865ft.doubao.link/app/app_17kwrwtsb7r",
+    g922010:"https://4mhqr2wp865ft.doubao.link/app/app_17kwqx9137q",
+    g922020:"https://4mhqr2wp865ft.doubao.link/app/app_17kwrd478bn",
+    g922030:"https://4mhqr2wp865ft.doubao.link/app/app_17kwsqrenhz"
+};
+(function setupGanLessons(){
+  const ICONS = {1:"📏",2:"🔊",3:"🌡️",4:"💡",5:"🔍",6:"⚖️"};
+  const META = window.GAN_LESSON_META;
+  const g = findGrade("g8a");
+  const newCourses = [];
+  Object.keys(META).forEach(id => {
+    if(!id.startsWith("g8a")) return;
+    const m = META[id];
+    const c = {
+      id: id, title: m.ch+"."+m.sec+" "+m.t, type:"交互课件", icon: ICONS[m.ch],
+      duration: m.s+" 页", users:"人教2024",
+      desc:"人教版2024同步教学课件，逐页翻页浏览，支持键盘与触屏操作。",
+      points:[], gradeId:"g8a", gradeName:"初二上"
+    };
+    allCourses.push(c);
+    newCourses.push(c);
+  });
+  g.courses = newCourses;
+  G8A_CHAPTERS.forEach(ch => { ch.courseMap = {}; });
+  Object.keys(META).forEach(id => {
+    if(!id.startsWith("g8a")) return;
+    const m = META[id];
+    G8A_CHAPTERS[m.ch-1].courseMap[m.sec-1] = id;
+  });
+})();
+/* ============ 人教版2024 · 初二下 30 节同步课件自动接入 ============ */
+(function setupG8bGanLessons(){
+  const ICONS = {7:"💪",8:"🛒",9:"🧭",10:"⚗️",11:"🎢",12:"🔧"};
+  const META = window.GAN_LESSON_META;
+  /* 清掉旧占位演示卡 g8b1~g8b8 */
+  for(let i=allCourses.length-1;i>=0;i--){ if(/^g8b\d$/.test(allCourses[i].id)) allCourses.splice(i,1); }
+  const g = findGrade("g8b");
+  const newCourses = [];
+  Object.keys(META).forEach(id => {
+    if(!id.startsWith("g8b")) return;
+    const m = META[id];
+    if(m.sec === 99) return;   /* 单元复习不进目录 */
+    const c = {
+      id: id, title: m.ch+"."+m.sec+" "+m.t,
+      type:"交互课件", icon: ICONS[m.ch],
+      duration: m.s+" 页", users:"人教2024",
+      desc:"人教版2024同步教学课件，逐页翻页浏览，支持键盘与触屏操作。",
+      points:[], gradeId:"g8b", gradeName:"初二下"
+    };
+    allCourses.push(c);
+    newCourses.push(c);
+  });
+  g.courses = newCourses;
+  Object.keys(META).forEach(id => {
+    if(!id.startsWith("g8b")) return;
+    const m = META[id];
+    if(m.sec === 99) return;   /* 单元复习不进目录 */
+    const ch = G8B_CHAPTERS[m.ch-7];
+    ch.courseMap[m.sec-1] = id;
+  });
+})();
+/* ============ 人教版2024 · 初三全一册 39 节同步课件自动接入 ============ */
+(function setupG9GanLessons(){
+  const ICONS = {13:"🔥",14:"🚂",15:"🔌",16:"🔋",17:"📈",18:"💡",19:"🏠",20:"🧲",21:"📡",22:"⚡"};
+  const META = window.GAN_LESSON_META;
+  /* 清掉旧占位演示卡 g9a1~g9a8 / g9b1~g9b6 */
+  for(let i=allCourses.length-1;i>=0;i--){ if(/^g9[ab]\d$/.test(allCourses[i].id)) allCourses.splice(i,1); }
+  const g = findGrade("g9a");
+  const newCourses = [];
+  Object.keys(META).forEach(id => {
+    if(!id.startsWith("g9")) return;
+    const m = META[id];
+    if(m.sec === 99) return;   /* 单元复习不进目录 */
+    /* 13.1 拆为 13.1.1 / 13.1.2 两个课件，编号特殊处理 */
+    const secLabel = m.sec === 11 ? "1.1" : (m.sec === 12 ? "1.2" : String(m.sec));
+    const c = {
+      id: id, title: m.ch+"."+secLabel+" "+m.t,
+      type:"交互课件", icon: ICONS[m.ch],
+      duration: m.s+" 页", users:"人教2024",
+      desc:"人教版2024同步教学课件，逐页翻页浏览，支持键盘与触屏操作。",
+      points:[], gradeId:"g9a", gradeName:"初三全一册"
+    };
+    allCourses.push(c);
+    newCourses.push(c);
+  });
+  g.courses = newCourses;
+  Object.keys(META).forEach(id => {
+    if(!id.startsWith("g9")) return;
+    const m = META[id];
+    if(m.sec === 99) return;
+    const idx = m.ch === 13 ? (m.sec === 11 ? 0 : (m.sec === 12 ? 1 : m.sec)) : m.sec-1;
+    G9_CHAPTERS[m.ch-13].courseMap[idx] = id;
+  });
+})();
+function courseCard(c){
+  const [c1] = ICON_COLORS[c.type];
+  return `
+  <button class="course-card" onclick="location.hash='#/course/${c.id}'">
+    <div class="cover" style="--c1:${c1}">
+      <span class="cover-icon">${c.icon}</span>
+    </div>
+    <div class="card-body">
+      <span class="card-title">${escapeHtml(c.title)}</span>
+      <div class="card-meta">
+        <span class="tag t-${c.type}">${c.type}</span>
+        <span class="card-info"><span>⏱ ${c.duration}</span><span>👥 ${c.users}</span></span>
+      </div>
+    </div>
+  </button>`;
+}
+
+/* 折叠状态：collapsedGrades 记录“已选中但收起章节”的年级 */
+const collapsedGrades = new Set();
+const currentChapterIdx = {};
+function renderGradeList(activeId, chIdx){
+  document.getElementById("gradeList").innerHTML = grades.map(g => {
+    const chapters = CHAPTERS_BY_GRADE[g.id];
+    const isActive = g.id === activeId;
+    const expanded = isActive && chapters && !collapsedGrades.has(g.id);
+    let out = `
+    <button class="grade-item ${isActive?"active":""}" onclick="toggleGrade('${g.id}')">
+      <span class="g-icon">${g.icon}</span>
+      <span class="g-meta">
+        <span class="g-name">${g.name}</span>
+        <span class="g-count">${chapters ? (chapters.length+" 个章节") : (g.courses.length+" 个课件")}</span>
+      </span>
+      <span class="g-arrow">${isActive && chapters ? (expanded ? "▾" : "▸") : "›"}</span>
+    </button>`;
+    /* 选中年级下方展开章节手风琴（嵌在本年级与下一年级之间） */
+    if(expanded){
+      out += `<div class="chapter-sub">${chapters.map((ch,i) => `
+        <button class="ch-item ${i===Number(chIdx)?"active":""}" onclick="openChapter('${g.id}',${i})">
+          <span class="ch-no">${ch.no}</span>
+          <span class="ch-name">${escapeHtml(ch.name)}</span>
+        </button>`).join("")}</div>`;
+    }
+    return out;
+  }).join("");
+}
+/* 记住每章最后看的那节课件：课件模式里换章节时直接续上 */
+function lastLessonMap(){
+  try{ return JSON.parse(localStorage.getItem("ganlab:lastLesson")||"{}"); }catch(e){ return {}; }
+}
+function rememberLesson(gid, chIdx, cid){
+  try{
+    const m = lastLessonMap();
+    m[gid + ":" + chIdx] = cid;
+    localStorage.setItem("ganlab:lastLesson", JSON.stringify(m));
+  }catch(e){}
+}
+function pickChapterLesson(gid, chIdx){
+  const ch = (CHAPTERS_BY_GRADE[gid]||[])[chIdx];
+  if(!ch) return null;
+  const saved = lastLessonMap()[gid + ":" + chIdx];
+  if(saved && window.GAN_LESSON_URL && window.GAN_LESSON_URL[saved]) return saved;
+  for(const cid of Object.values(ch.courseMap)){
+    if(cid && window.GAN_LESSON_URL && window.GAN_LESSON_URL[cid]) return cid;
+  }
+  return null;
+}
+/* 侧栏点章节：正在看课件时直接切到该章课件，不回章节列表 */
+function openChapter(gid, chIdx){
+  location.hash = "#/chapter/" + gid + "/" + chIdx;
+  return;
+}
+/* 再次点击已选中的年级（年级页或章节页）：收起/重新展开章节列表 */
+function toggleGrade(gid){
+  const h = location.hash;
+  const already = h === "#/grade/" + gid || h.startsWith("#/chapter/" + gid + "/");
+  if(already){
+    collapsedGrades.has(gid) ? collapsedGrades.delete(gid) : collapsedGrades.add(gid);
+    renderGradeList(gid, currentChapterIdx[gid] ?? 0);
+  }else{
+    collapsedGrades.delete(gid);
+    location.hash = "#/grade/" + gid;
+  }
+}
+
+/* ============ 视图：课本3D实验 ============ */
+function view3dLab(){
+  document.getElementById("app").innerHTML = `
+    <div class="empty">
+      <span class="big">🧊</span>
+      <span>课本3D实验正在筹备中，敬请期待</span>
+    </div>`;
+  setNavActive("lib");
+}
+
+/* ============ 视图：创新教具商店 ============ */
+function viewStore(){
+  document.getElementById("app").innerHTML = `
+    <div class="empty">
+      <span class="big">🧰</span>
+      <span>创新教具商店正在筹备中，敬请期待</span>
+    </div>`;
+  setNavActive("lib");
+}
+
+/* ============ 视图：首页 ============ */
+function viewHome(){
+  const featured = featuredIds.map(findCourse);
+  document.getElementById("app").innerHTML = `
+    <div class="section-head">
+      <h2>课本目录</h2>
+      <button class="more" onclick="location.hash='#/grade/g8a'">查看全部 ›</button>
+    </div>
+    <div class="card-grid">
+      ${featured.length ? featured.map(courseCard).join("") :
+        `<div class="empty"><span class="big">📚</span><span>左侧可选择年级与章节，查看课本目录</span></div>`}
+    </div>`;
+  setNavActive("home");
+}
+
+/* ============ 视图：年级课件列表 ============ */
+let currentFilter = "全部";
+let currentKeyword = "";
+/* ============ 主区章节小节视图（第X章 · 共X节 + 小节大格子） ============ */
+function chapterSectionsHtml(gradeId, chIdx){
+  const chapters = CHAPTERS_BY_GRADE[gradeId] || [];
+  const ch = chapters[Number(chIdx)];
+  if(!ch) return "";
+  return `
+  <div class="sec-head">
+    <span class="sh-no">${ch.no}</span>
+    <span class="sh-name">${escapeHtml(ch.name)}</span>
+    <span class="sh-count">共${ch.sections.length}节</span>
+  </div>
+  <div class="section-grid">
+    ${ch.sections.map((sec,i) => {
+      const cid = ch.courseMap[i];
+      const img = SECTION_IMGS[(gradeId==="g9a"?"g9":gradeId) + "_" + chIdx + "_" + i];
+      return `
+      <div class="section-card" style="cursor:default">
+        ${img ? `<span class="sec-img" style="background-image:url('${img}')"></span>` : ""}
+        <span class="sec-text">
+          <span class="sec-line"><span class="section-no">第${i+1}节</span><span class="section-title">${escapeHtml(sec)}</span></span>
+        </span>
+      </div>`;
+    }).join("")}
+  </div>`;
+}
+
+function viewGrade(gradeId){
+  const g = findGrade(gradeId);
+  if(!g){ location.hash="#/"; return; }
+  const chapters = CHAPTERS_BY_GRADE[gradeId];
+  let html = "";
+  if(chapters){
+    /* 有课本目录的年级：默认显示第一章的小节大格子 */
+    html = chapterSectionsHtml(gradeId, 0);
+  }else{
+    html = `
+    <div class="card-grid">
+      ${g.courses.length ? g.courses.map(courseCard).join("") :
+        `<div class="empty"><span class="big">📭</span><span>该年级课件正在筹备中，敬请期待</span></div>`}
+    </div>`;
+  }
+  document.getElementById("app").innerHTML = html;
+  setNavActive("lib");
+}
+
+/* ============ 视图：章节小节列表 ============ */
+function viewChapter(gradeId, chIdx){
+  const ch = CHAPTERS_BY_GRADE[gradeId] && CHAPTERS_BY_GRADE[gradeId][Number(chIdx)];
+  if(!ch){ location.hash = "#/grade/" + gradeId; return; }
+  document.getElementById("app").innerHTML = chapterSectionsHtml(gradeId, chIdx);
+  setNavActive("lib");
+}
+
+/* ============ 视图：独立互动课件（iframe 试玩） ============ */
+function viewLiveCourse(courseId, url){
+  location.hash = "#/"; return;
+  const c = findCourse(courseId);
+  /* 反查课件所属章节，生成动态面包屑 */
+  let chCrumb = "";
+  if(CHAPTERS_BY_GRADE[c.gradeId]){
+    for(let i=0;i<CHAPTERS_BY_GRADE[c.gradeId].length;i++){
+      const ch = CHAPTERS_BY_GRADE[c.gradeId][i];
+      if(Object.values(ch.courseMap).includes(courseId)){
+        chCrumb = `<button onclick="location.hash='#/chapter/${c.gradeId}/${i}'">${ch.no} ${ch.name}</button><span>›</span>`;
+        break;
+      }
+    }
+  }
+  document.getElementById("app").innerHTML = `
+  <div class="breadcrumb" style="margin:8px 2px 0">
+    <button onclick="location.hash='#/'">首页</button><span>›</span>
+    <button onclick="location.hash='#/grade/${c.gradeId}'">${c.gradeName}</button><span>›</span>
+    ${chCrumb}
+    <span>${escapeHtml(c.title)} · 互动课件</span>
+  </div>
+  <div class="live-course" style="padding:38px 34px">
+    <div style="max-width:640px">
+      <div style="font-size:13px;letter-spacing:3px;color:#6FC0FF;font-weight:700;margin-bottom:12px">互动课件</div>
+      <div style="font-size:27px;font-weight:800;color:#EAF2FF;line-height:1.3;margin-bottom:12px">${escapeHtml(c.title)}</div>
+      <div style="font-size:14px;color:#9FB3CE;margin-bottom:24px">${escapeHtml(c.gradeName)} · 课件在独立页面中打开，本站不再内嵌播放</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="cta" style="width:auto;padding:0 26px" onclick="window.open('${url}','_blank')">▶ 打开课件</button>
+        <button class="ghost-btn" style="width:auto;padding:0 22px;margin:0" onclick="history.back()">‹ 返回列表</button>
+      </div>
+    </div>
+  </div>`;
+  setNavActive("lib");
+}
+function openFull(url){
+  const fr = document.querySelector(".live-frame");
+  if(fr.requestFullscreen){ fr.requestFullscreen(); }
+  else if(fr.webkitRequestFullscreen){ fr.webkitRequestFullscreen(); }
+  else { window.open(url,"_blank"); }
+}
+/* 工具栏翻页按钮：同域 iframe，直接调用课件内部的 next/prev */
+function navLesson(dir){
+  const fr = document.querySelector(".live-frame");
+  if(!fr) return;
+  try{
+    const w = fr.contentWindow;
+    if(typeof w.next === "function" && typeof w.prev === "function"){
+      dir > 0 ? w.next() : w.prev();
+      return;
+    }
+    /* 兜底：模拟键盘事件（跨域或不支持时提示） */
+    const d = fr.contentDocument;
+    d.dispatchEvent(new KeyboardEvent("keydown",{key:dir>0?"ArrowRight":"ArrowLeft",keyCode:dir>0?39:37,bubbles:true,cancelable:true}));
+  }catch(e){
+    showToast("课件页面尚未加载完成，请稍候再试");
+  }
+}
+
+/* ============ 视图：课件详情 ============ */
+function viewCourse(courseId){
+  location.hash = "#/"; return;
+  const c = findCourse(courseId);
+  if(!c){ location.hash="#/"; return; }
+  /* ===== 独立互动课件映射（单独发布的单文件 HTML 应用，iframe 试玩）===== */
+  const LIVE_COURSEWARE = window.GAN_LESSON_URL;
+  if(LIVE_COURSEWARE[courseId]){
+    viewLiveCourse(courseId, LIVE_COURSEWARE[courseId]);
+    return;
+  }
+  const [c1] = ICON_COLORS[c.type];
+  document.getElementById("app").innerHTML = `
+    <div class="breadcrumb" style="margin:8px 2px 0">
+      <button onclick="location.hash='#/'">首页</button><span>›</span>
+      <button onclick="location.hash='#/grade/${c.gradeId}'">${c.gradeName}</button><span>›</span>
+      <span>${escapeHtml(c.title)}</span>
+    </div>
+    <div class="detail-wrap">
+      <section class="detail-hero" style="--c1:${c1}">
+        <span class="big-icon">${c.icon}</span>
+        <div class="hero-mask">
+          <h1>${escapeHtml(c.title)}</h1>
+          <div class="detail-tags">
+            <span class="tag t-${c.type}">${c.type}</span>
+            <span class="tag" style="border-color:var(--line);color:var(--text-dim)">${c.gradeName}</span>
+          </div>
+        </div>
+      </section>
+      <section class="detail-panel">
+        <div class="info-row"><span class="ico">⏱</span><div><div class="k">课件时长</div><div class="v">${c.duration}</div></div></div>
+        <div class="info-row"><span class="ico">👥</span><div><div class="k">学习人数</div><div class="v">${c.users} 人学过</div></div></div>
+        <div class="info-row"><span class="ico">🎯</span><div><div class="k">适用年级</div><div class="v">${c.gradeName}</div></div></div>
+        <button class="cta" onclick="showToast('演示版本：互动课件内容开发中，敬请期待')">▶ 开始互动学习</button>
+        <button class="ghost-btn" onclick="history.back()">‹ 返回列表</button>
+      </section>
+    </div>
+    <section class="points-block">
+      <h3>知识点目录</h3>
+      <ul class="point-list">
+        ${c.points.map((p,i) => `<li><span class="n">${i+1}</span><span>${escapeHtml(p)}</span></li>`).join("")}
+      </ul>
+    </section>
+    <section class="desc-block">
+      <h3>课件简介</h3>
+      <p>${escapeHtml(c.desc)}</p>
+    </section>`;
+  setNavActive("lib");
+}
+
+/* ============ 路由与提示 ============ */
+function setNavActive(key){
+  /* 顶部导航高亮固定为“互动课件”，切换任何视图时整个顶部区域保持截图原样不变 */
+}
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+}
+function router(){
+  const hash = location.hash.replace(/^#/,"") || "/";
+  const parts = hash.split("/").filter(Boolean);
+  /* 课件页：进入“课件模式”，隐藏顶部大标题，右侧一屏直接显示完整画面 */
+  const isCourse = parts[0] === "course" && parts[1];
+  document.body.classList.toggle("course-mode", !!isCourse);
+  /* 左侧年级/章节切换：保持当前滚动位置，不再滚回顶部；进入课件/首页等仍回顶部 */
+  const keepScroll = (parts[0] === "grade" || parts[0] === "chapter");
+  if(!keepScroll) window.scrollTo({top:0});
+  document.getElementById("labEntry")?.classList.remove("active");
+  document.getElementById("storeEntry")?.classList.remove("active");
+  if(parts.length === 0){
+    Object.keys(currentChapterIdx).forEach(k => delete currentChapterIdx[k]);
+    renderGradeList(null); viewHome();
+  }else if(parts[0] === "3d-lab"){
+    renderGradeList(null);
+    document.getElementById("labEntry").classList.add("active");
+    view3dLab();
+  }else if(parts[0] === "store"){
+    renderGradeList(null);
+    document.getElementById("storeEntry").classList.add("active");
+    viewStore();
+  }else if(parts[0] === "grade" && parts[1]){
+    currentChapterIdx[parts[1]] = 0;
+    renderGradeList(parts[1], 0); viewGrade(parts[1]);
+  }else if(parts[0] === "chapter" && parts[1] && parts[2] !== undefined){
+    currentChapterIdx[parts[1]] = Number(parts[2]);
+    renderGradeList(parts[1], parts[2]); viewChapter(parts[1], parts[2]);
+  }else if(parts[0] === "course" && parts[1]){
+    const cid = parts[1];
+    const gid = findCourse(cid)?.gradeId;
+    /* 反查该课件所属章节，侧栏手风琴同步高亮 */
+    let chIdx;
+    if(gid && CHAPTERS_BY_GRADE[gid]){
+      CHAPTERS_BY_GRADE[gid].some((ch,i) => Object.values(ch.courseMap).includes(cid) && (chIdx = i, true));
+    }
+    renderGradeList(gid, chIdx);
+    if(gid && chIdx !== undefined) currentChapterIdx[gid] = chIdx;
+    if(gid && chIdx !== undefined) rememberLesson(gid, chIdx, cid);
+    viewCourse(cid);
+    /* 直接定位到课件区顶部：右侧一屏看全，无需再往下滑 */
+    const lay = document.querySelector(".layout");
+    if(lay) window.scrollTo({top: Math.max(0, lay.offsetTop - 8), behavior:"instant"});
+  }else{
+    location.hash = "#/";
+  }
+  fitMainSticky();
+}
+/* ============ 星空生成 ============ */
+function initStars(){
+  const starColors = ["#ffffff","#d8ecff","#e6ffea","#f0e8ff"];
+  const fields = [
+    {cls:"field-1",count:100,size:"s1"},
+    {cls:"field-2",count:60, size:"s2"},
+    {cls:"field-3",count:26, size:"s3"}
+  ];
+  fields.forEach(f => {
+    let html = "";
+    for(let i=0;i<f.count;i++){
+      const x = (Math.random()*100).toFixed(2);
+      const y = (Math.random()*100).toFixed(2);
+      const color = starColors[Math.floor(Math.random()*starColors.length)];
+      const tw = (f.size !== "s1" && Math.random() < .55) ? " twinkle" : "";
+      const d = (3 + Math.random()*4).toFixed(1);
+      const delay = (Math.random()*5).toFixed(1);
+      html += `<span class="star ${f.size}${tw}" style="left:${x}%;top:${y}%;background:${color};--d:${d}s;animation-delay:${delay}s"></span>`;
+    }
+    document.querySelector("."+f.cls).innerHTML = html;
+  });
+}
+initStars();
+
+window.addEventListener("hashchange", router);
+/* 主区比视口高时，改用负 top，保证滚动时也能看到内容尾部 */
+function fitMainSticky(){
+  const app = document.getElementById("app");
+  if(!app || window.innerWidth <= 980) return;
+  app.style.top = "24px";
+  const h = app.offsetHeight, vh = window.innerHeight;
+  if(h + 48 > vh) app.style.top = (vh - h - 24) + "px";
+}
+if(window.ResizeObserver){
+  new ResizeObserver(fitMainSticky).observe(document.getElementById("app"));
+}
+window.addEventListener("resize", fitMainSticky);
+router();
+fitMainSticky();
+</script>
+</body>
+</html>
