@@ -1,0 +1,108 @@
+/* 甘的实验室 · 3D 探究工作台 Design Tokens v1
+   与 HTML/CSS 共享；不含任何参考站色值、字体栈、圆角组合。 */
+:root {
+  color-scheme: dark;
+
+  /* ---- Color ---- */
+  --gx-bg-void: #06090D;
+  --gx-bg-bench: #0B1117;
+  --gx-bg-panel: #121B24;
+  --gx-bg-raised: #1A2632;
+  --gx-paper-50: #F4EFE3;
+  --gx-paper-100: #E7DDC8;
+  --gx-ink-900: #14202A;
+  --gx-ink-600: #4B5D6C;
+  --gx-text-hi: #F2F7F9;
+  --gx-text-mid: #B4C4D0;
+  --gx-text-low: #7B8E9E;
+  --gx-line-dark: rgba(242, 247, 249, .10);
+  --gx-line-paper: rgba(20, 32, 42, .14);
+  --gx-brand: #C6F24E;
+  --gx-brand-press: #A8DF2F;
+  --gx-mint: #46E0B5;
+  --gx-amber: #FFC24B;
+  --gx-coral: #FF6B5E;
+  --gx-sky: #7CC8FF;
+  --gx-subj-phys: #FFB454;
+  --gx-subj-chem: #B99CFF;
+  --gx-subj-geo: #4FD8C4;
+  --gx-subj-bio: #FF8FB1;
+  --gx-focus-ring: #FFE066;
+  --gx-on-brand: #14202A;
+
+  /* ---- Typography ---- */
+  --gx-font-display: "Smiley Sans", "得意黑", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --gx-font-ui: "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --gx-font-mono: "JetBrains Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
+  --gx-fs-hero: 34px;
+  --gx-lh-hero: 40px;
+  --gx-fs-h1: 28px;
+  --gx-lh-h1: 34px;
+  --gx-fs-h2: 20px;
+  --gx-lh-h2: 28px;
+  --gx-fs-h3: 16px;
+  --gx-lh-h3: 24px;
+  --gx-fs-body: 14px;
+  --gx-lh-body: 22px;
+  --gx-fs-sm: 13px;
+  --gx-lh-sm: 20px;
+  --gx-fs-cap: 12px;
+  --gx-lh-cap: 18px;
+  --gx-fs-mono: 15px;
+  --gx-lh-mono: 20px;
+
+  /* ---- Space ---- */
+  --gx-sp-1: 4px;
+  --gx-sp-2: 8px;
+  --gx-sp-3: 12px;
+  --gx-sp-4: 16px;
+  --gx-sp-5: 20px;
+  --gx-sp-6: 24px;
+  --gx-sp-7: 32px;
+  --gx-sp-8: 40px;
+  --gx-sp-9: 48px;
+  --gx-sp-10: 64px;
+  --gx-sp-11: 80px;
+  --gx-sp-12: 96px;
+
+  /* ---- Radius / Border / Shadow ---- */
+  --gx-r-xs: 2px;
+  --gx-r-sm: 4px;
+  --gx-r-md: 8px;
+  --gx-r-lg: 14px;
+  --gx-r-pill: 999px;
+  --gx-bw: 1px;
+  --gx-shadow-1: 0 1px 2px rgba(4, 8, 12, .45);
+  --gx-shadow-2: 0 14px 36px -18px rgba(0, 0, 0, .65);
+  --gx-shadow-paper: 0 2px 0 rgba(20, 32, 42, .12), 0 22px 48px -24px rgba(0, 0, 0, .6);
+
+  /* ---- Motion ---- */
+  --gx-dur-1: 120ms;
+  --gx-dur-2: 180ms;
+  --gx-dur-3: 280ms;
+  --gx-ease: cubic-bezier(.2, .8, .2, 1);
+
+  /* ---- Layout ---- */
+  --gx-rail-w: 80px;
+  --gx-ledger-w: 360px;
+  --gx-title-h: 56px;
+  --gx-margin: clamp(16px, 2.4vw, 40px);
+  --gx-max-w: 1560px;
+
+  /* ---- Z ---- */
+  --gx-z-stage: 0;
+  --gx-z-hud: 10;
+  --gx-z-dock: 20;
+  --gx-z-rail: 30;
+  --gx-z-drawer: 40;
+  --gx-z-dialog: 50;
+  --gx-z-toast: 60;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --gx-dur-1: 0.01ms;
+    --gx-dur-2: 0.01ms;
+    --gx-dur-3: 0.01ms;
+  }
+}

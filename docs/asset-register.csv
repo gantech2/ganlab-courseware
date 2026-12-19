@@ -1,0 +1,11 @@
+asset_id,type,name,repo_path,source,author,license,commercial_use,status,notes
+A-001,engine,three.js r158 渲染引擎,lab/vendor/three.min.js,"three.js 官方发行包（UMD 构建）",Three.js Authors,MIT,是,已登记,"仅渲染用途；许可原文见 lab/vendor/LICENSE-three.txt；控制台弃用提示来自上游 r158"
+A-002,icon,界面图标 GX Icons,lab/assets/icons.js,"自绘 SVG（24×24 网格，1.6 描边）",甘的实验室,原创（保留所有权利）,是,已登记,"箭头、播放、手账、印章等 25 枚；无第三方图标库"
+A-003,logo,工作台标志 brandMark,lab/assets/icons.js,"自绘 SVG：深底方框 + 烧杯 + 抛物线与黄绿圆点",甘的实验室,原创（保留所有权利）,是,已登记,"不包含任何参考站标志或校徽"
+A-004,illustration,大厅主视觉与实验徽章,lab/app.js,"运行时内联 SVG 生成（heroSvg / badgeSvg）",甘的实验室,原创（保留所有权利）,是,已登记,"无位图文件；不引用外部图片地址"
+A-005,model,GL-PHY-05 3D 场景与模型,lab/lessons/GL-PHY-05/scene.js,"three.js 几何体与材质代码生成",甘的实验室,原创（保留所有权利）,是,已登记,"实验台、斜槽、小球、网格墙、频闪环均为代码建模，无模型文件"
+A-006,physics,GL-PHY-05 物理模型,lab/lessons/GL-PHY-05/model.js,"自写运动学公式与纯函数",甘的实验室,原创（保留所有权利）,是,已登记,"g=9.8 m/s²；H=0.8 m；V0_TRIAL=1.6 m/s"
+A-007,style,设计令牌与样式,lab/styles/tokens.css;lab/styles/base.css;lab/styles/hub.css;lab/styles/player.css;lab/styles/ledger.css,"自定 tokens 与组件样式",甘的实验室,原创（保留所有权利）,是,已登记,"暗色台面 + 米白手账；未使用参考站色值或类名"
+A-008,font,界面字体方案,lab/styles/tokens.css,"系统已安装的开源字体回退栈（不随包分发字体文件）",各字体作者,SIL OFL 1.1（若本机安装）,是,已登记,"首选 得意黑 / Noto Sans SC / JetBrains Mono；缺失时回退系统中文黑体"
+A-009,content,GL-PHY-05 实验文案与题库,lab/lessons/GL-PHY-05/manifest.js;lab/catalog.json;lab/app.js,"原创撰写，依据人教版（2019）必修第二册第五章第三节知识点",甘的实验室,原创（保留所有权利）,是,已登记,"详见 docs/content-ledger.csv"
+A-010,template,四幕探究工作台播放器模板,lab/app.js,"自研 DOM 结构与交互状态机",甘的实验室,原创（保留所有权利）,是,已登记,"后续实验沿用 manifest/model/scene 接口"

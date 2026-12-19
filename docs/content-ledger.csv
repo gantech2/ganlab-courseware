@@ -1,0 +1,10 @@
+content_id,type,title_or_brief,repo_path,source_basis,originality,status,reviewer_notes
+C-001,metadata,GL-PHY-05 课程元数据（标题/钩子/教材章节/标签）,lab/lessons/GL-PHY-05/manifest.js;lab/catalog.json,"人教版（2019）必修第二册 第五章 第三节 实验：探究平抛运动的特点（仅引用章节与课标专名）",原创撰写,已登记,"标题、短标题、导入问题与标签均为自行组织"
+C-002,objectives,三条学习目标,lab/lessons/GL-PHY-05/manifest.js,依据教材实验要点与物理学科核心素养,原创撰写,已登记,"未照抄任何现成教案或参考站说明"
+C-003,phase-script,四幕环节名称/仪器坞说明/操作提示,lab/lessons/GL-PHY-05/manifest.js;lab/app.js,自研四幕探究结构：预测→调平→描迹→拼出规律,原创撰写,已登记,"文案与交互提示为本次新写"
+C-004,prediction,预测选项与反馈（3 项）,lab/lessons/GL-PHY-05/manifest.js;lab/app.js,运动独立性知识点,原创撰写,已登记,"选项表述、结果解释与手账总结为原创"
+C-005,evidence,证据判断库（5 条陈述，3 真 2 假）,lab/lessons/GL-PHY-05/manifest.js,平抛运动规律与实验读表方法,原创撰写,已登记,"正误设置：匀速、自由落体、等时性为真；初速度影响时间、水平加速为假"
+C-006,quiz,四道过关题（题干/选项/答案/解析）,lab/lessons/GL-PHY-05/manifest.js,平抛实验操作、轨迹数据规律、速度计算与生活情境迁移,原创撰写,已登记,"答案索引依次为 A/B/C/C；解析为自写"
+C-007,feedback,操作反馈与错误提示文案,lab/app.js,自研状态机提示语,原创撰写,已登记,"含调平失败、证据不成立、错题重试等分支"
+C-008,ledger,实验手账结构、数据读法与通关印章文案,lab/app.js;lab/styles/ledger.css,自研手账版式,原创撰写,已登记,"数据读法根据本模型计算结果撰写"
+C-009,ui-copy,大厅/筛选/授权说明/空状态文案,lab/app.js;lab/index.html,自研信息架构,原创撰写,已登记,"含「其余 53 门实验逐门重写」的开放说明"

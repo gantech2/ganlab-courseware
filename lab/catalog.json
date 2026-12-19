@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-19",
+  "lessons": [
+    {
+      "code": "GL-PHY-05",
+      "subject": "phys",
+      "subjectLabel": "物理",
+      "archetype": "measure",
+      "archetypeLabel": "测量探究",
+      "title": "平抛运动实验室：给曲线运动“分家”",
+      "shortTitle": "平抛运动实验室",
+      "hook": "一颗小球滑出桌沿后，为什么“向前”和“向下”可以分开算？",
+      "minutes": 14,
+      "textbook": {
+        "edition": "人教版 2019",
+        "volume": "必修第二册",
+        "chapter": "第五章 抛体运动",
+        "section": "第三节 实验：探究平抛运动的特点"
+      },
+      "tags": ["运动的合成与分解", "平抛运动", "频闪照相"],
+      "ready": true
+    }
+  ]
+}

@@ -1,6 +1,28 @@
 > **GitHub Pages**：本仓库根目录的 `index.html` 即整站入口，已启用 GitHub Pages。
 > - 仓库地址：https://github.com/gantech2/ganlab-courseware
 > - 在线访问：https://gantech2.github.io/ganlab-courseware/
+
+## 3D 探究工作台（`lab/`，原创改造 · 首批试点）
+
+原「课本3D实验」板块已整体替换为原创的 **3D 探究工作台**，旧 `3d/` 目录与旧目录数据已移出仓库。
+
+- 入口路由：`#/lab`（大厅）；直达课程：`#/lab/e/GL-PHY-05`
+- 侧栏入口已更新为「3D 探究工作台 · 四幕探究 · 立体实验」
+- 首批开放课程：`GL-PHY-05` 平抛运动实验室（物理 · 测量探究，四幕：先猜一步 / 调平出口 / 描迹取证 / 拼出规律）
+- 目录与元数据：`lab/catalog.json`、`lab/lessons/GL-PHY-05/manifest.js`
+- 物理模型 / 3D 场景 / 播放器：`lab/lessons/GL-PHY-05/model.js`、`scene.js`、`lab/app.js`
+- 原创性扫描：`node tools/originality-scan.mjs`（当前 0 高风险项）
+- 素材与内容台账：`docs/asset-register.csv`、`docs/content-ledger.csv`、`docs/THIRD_PARTY_NOTICES.md`
+
+本地预览（需通过 HTTP 服务，不要直接双击 HTML）：
+
+```powershell
+cd D:\ganlab-courseware
+python -m http.server 8000
+# 浏览器打开 http://127.0.0.1:8000/#/lab
+```
+
+其余 53 门课程尚未用旧内容顶替，正在按 `lab/lessons/GL-PHY-05` 的 `manifest + model + scene + lesson` 接口逐门重写。
 # 甘的实验室 · 初中物理互动课件站 — 网站代码包
 
 导出时间：2026-12-13

@@ -1,0 +1,53 @@
+/* 甘的实验室 · 3D 探究工作台基础样式 */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: var(--gx-font-ui);
+  font-size: var(--gx-fs-body);
+  line-height: var(--gx-lh-body);
+  color: var(--gx-text-hi);
+  background: var(--gx-bg-void);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, p, ul, ol, figure { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+a { color: inherit; text-decoration: none; }
+img, svg { display: block; max-width: 100%; }
+canvas { display: block; }
+
+::selection { background: var(--gx-brand); color: var(--gx-on-brand); }
+
+:focus-visible {
+  outline: 2px solid var(--gx-focus-ring);
+  outline-offset: 2px;
+}
+
+.gx-sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0);
+  white-space: nowrap; border: 0;
+}
+
+.gx-mono { font-family: var(--gx-font-mono); font-variant-numeric: tabular-nums; }
+.gx-hidden { display: none !important; }
+
+/* Scrollbars inside dark surfaces */
+#gx-app * { scrollbar-width: thin; scrollbar-color: rgba(242, 247, 249, .22) transparent; }
+#gx-app *::-webkit-scrollbar { width: 8px; height: 8px; }
+#gx-app *::-webkit-scrollbar-thumb { background: rgba(242, 247, 249, .22); border-radius: 8px; }
+#gx-app *::-webkit-scrollbar-track { background: transparent; }
+
+.gx-icon { flex: 0 0 auto; }
